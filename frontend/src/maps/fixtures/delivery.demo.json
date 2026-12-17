@@ -1,0 +1,50 @@
+{
+  "_note": "DEMO DATA. Fixed demonstration coordinates and records, not operational data.",
+  "delivery_id": "DEL-0002",
+  "allocation_id": "ALC-0001",
+  "request_id": "REQ-0002",
+  "volunteer_id": "USR-4002",
+  "depot_id": "DEP-0002",
+  "pickup_location": {
+    "lat": 28.738,
+    "lng": 77.0822
+  },
+  "drop_location": {
+    "lat": 28.67,
+    "lng": 77.25,
+    "address": "Yamuna Pushta (demo address)"
+  },
+  "items": [
+    {
+      "resource_type": "WINTER_CLOTHES",
+      "quantity": 5
+    }
+  ],
+  "status": "IN_TRANSIT",
+  "status_history": [
+    {
+      "status": "ASSIGNED",
+      "at": "2026-12-18T09:20:00Z",
+      "by": "USR-3001"
+    },
+    {
+      "status": "ACCEPTED",
+      "at": "2026-12-18T09:40:00Z",
+      "by": "USR-4002"
+    },
+    {
+      "status": "PICKED_UP",
+      "at": "2026-12-18T10:00:00Z",
+      "by": "USR-4002"
+    },
+    {
+      "status": "IN_TRANSIT",
+      "at": "2026-12-18T10:20:00Z",
+      "by": "USR-4002"
+    }
+  ],
+  "proof": null,
+  "notes": "Demo delivery",
+  "created_at": "2026-12-18T09:20:00Z",
+  "updated_at": "2026-12-18T10:20:00Z"
+}
