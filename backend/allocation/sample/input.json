@@ -1,0 +1,211 @@
+{
+  "solver_mode": "GREEDY",
+  "now": "2026-12-18T12:00:00Z",
+  "requests": [
+    {
+      "request_id": "REQ-0001",
+      "approved_at": "2026-12-18T00:00:00Z",
+      "severity": "HIGH",
+      "beneficiaries": 12,
+      "vulnerable_groups": [
+        "CHILDREN"
+      ],
+      "location": {
+        "lat": 28.6562,
+        "lng": 77.241
+      },
+      "items": [
+        {
+          "resource_type": "BLANKETS",
+          "quantity_remaining": 15
+        },
+        {
+          "resource_type": "FOOD",
+          "quantity_remaining": 24
+        }
+      ]
+    },
+    {
+      "request_id": "REQ-0002",
+      "approved_at": "2026-12-16T12:00:00Z",
+      "severity": "CRITICAL",
+      "beneficiaries": 40,
+      "vulnerable_groups": [
+        "HOMELESS",
+        "CHILDREN"
+      ],
+      "location": {
+        "lat": 28.67,
+        "lng": 77.25
+      },
+      "items": [
+        {
+          "resource_type": "BLANKETS",
+          "quantity_remaining": 40
+        },
+        {
+          "resource_type": "WINTER_CLOTHES",
+          "quantity_remaining": 30
+        }
+      ]
+    },
+    {
+      "request_id": "REQ-0003",
+      "approved_at": "2026-12-17T12:00:00Z",
+      "severity": "MEDIUM",
+      "beneficiaries": 8,
+      "vulnerable_groups": [
+        "ELDERLY"
+      ],
+      "location": {
+        "lat": 28.5355,
+        "lng": 77.275
+      },
+      "items": [
+        {
+          "resource_type": "WINTER_CLOTHES",
+          "quantity_remaining": 10
+        }
+      ]
+    },
+    {
+      "request_id": "REQ-0004",
+      "approved_at": "2026-12-17T00:00:00Z",
+      "severity": "HIGH",
+      "beneficiaries": 20,
+      "vulnerable_groups": [
+        "ELDERLY",
+        "DISABLED"
+      ],
+      "location": {
+        "lat": 28.5244,
+        "lng": 77.1855
+      },
+      "items": [
+        {
+          "resource_type": "BLANKETS",
+          "quantity_remaining": 25
+        },
+        {
+          "resource_type": "FOOD",
+          "quantity_remaining": 40
+        }
+      ]
+    },
+    {
+      "request_id": "REQ-0008",
+      "approved_at": "2026-12-18T06:00:00Z",
+      "severity": "HIGH",
+      "beneficiaries": 25,
+      "vulnerable_groups": [
+        "CHILDREN"
+      ],
+      "location": {
+        "lat": 28.5245,
+        "lng": 77.2066
+      },
+      "items": [
+        {
+          "resource_type": "BLANKETS",
+          "quantity_remaining": 20
+        },
+        {
+          "resource_type": "WINTER_CLOTHES",
+          "quantity_remaining": 20
+        }
+      ]
+    }
+  ],
+  "inventory": [
+    {
+      "inventory_id": "INV-0001",
+      "depot_id": "DEP-0001",
+      "resource_type": "BLANKETS",
+      "location": {
+        "lat": 28.6315,
+        "lng": 77.2167
+      },
+      "quantity_available": 40
+    },
+    {
+      "inventory_id": "INV-0002",
+      "depot_id": "DEP-0002",
+      "resource_type": "BLANKETS",
+      "location": {
+        "lat": 28.738,
+        "lng": 77.0822
+      },
+      "quantity_available": 30
+    },
+    {
+      "inventory_id": "INV-0003",
+      "depot_id": "DEP-0003",
+      "resource_type": "BLANKETS",
+      "location": {
+        "lat": 28.5921,
+        "lng": 77.046
+      },
+      "quantity_available": 20
+    },
+    {
+      "inventory_id": "INV-0004",
+      "depot_id": "DEP-0001",
+      "resource_type": "WINTER_CLOTHES",
+      "location": {
+        "lat": 28.6315,
+        "lng": 77.2167
+      },
+      "quantity_available": 25
+    },
+    {
+      "inventory_id": "INV-0005",
+      "depot_id": "DEP-0002",
+      "resource_type": "WINTER_CLOTHES",
+      "location": {
+        "lat": 28.738,
+        "lng": 77.0822
+      },
+      "quantity_available": 15
+    },
+    {
+      "inventory_id": "INV-0006",
+      "depot_id": "DEP-0003",
+      "resource_type": "WINTER_CLOTHES",
+      "location": {
+        "lat": 28.5921,
+        "lng": 77.046
+      },
+      "quantity_available": 10
+    },
+    {
+      "inventory_id": "INV-0007",
+      "depot_id": "DEP-0001",
+      "resource_type": "FOOD",
+      "location": {
+        "lat": 28.6315,
+        "lng": 77.2167
+      },
+      "quantity_available": 60
+    },
+    {
+      "inventory_id": "INV-0008",
+      "depot_id": "DEP-0002",
+      "resource_type": "FOOD",
+      "location": {
+        "lat": 28.738,
+        "lng": 77.0822
+      },
+      "quantity_available": 40
+    },
+    {
+      "inventory_id": "INV-0009",
+      "depot_id": "DEP-0003",
+      "resource_type": "FOOD",
+      "location": {
+        "lat": 28.5921,
+        "lng": 77.046
+      },
+      "quantity_available": 30
+    }
+  ]
+}
