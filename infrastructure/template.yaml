@@ -50,6 +50,14 @@ Resources:
             Headers:
               Access-Control-Allow-Origin: !Sub "'${FrontendOrigin}'"
 
+  ScipyLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      ContentUri: ../layers/scipy
+      CompatibleRuntimes: [python3.12]
+      CompatibleArchitectures: [x86_64]
+      RetentionPolicy: Delete
+
   UploadsBucket:
     Type: AWS::S3::Bucket
     Properties:
@@ -152,7 +160,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: ../backend/
-      Handler: common.stub.handler
+      Handler: ai.handler.handler
       Timeout: 25
       LoggingConfig:
         LogGroup: !Ref AiLogGroup
@@ -197,8 +205,9 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: ../backend/
-      Handler: common.stub.handler
+      Handler: allocation.handler.handler
       Timeout: 25
+      Layers: [!Ref ScipyLayer]
       LoggingConfig:
         LogGroup: !Ref AllocationLogGroup
       Policies:
@@ -227,7 +236,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: ../backend/
-      Handler: common.stub.handler
+      Handler: core.ops_handler.handler
       Timeout: 15
       LoggingConfig:
         LogGroup: !Ref OperationsLogGroup

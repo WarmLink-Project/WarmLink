@@ -12,7 +12,7 @@ def render(enums: dict) -> dict:
     js = [f"// {HEADER}", ""]
     for name, values in enums.items():
         cls = "".join(part.title() for part in name.split("_"))
-        py += ["", f"class {cls}(StrEnum):"] + [f'    {v} = "{v}"' for v in values] + [""]
+        py += ["", f"class {cls}(StrEnum):"] + [f'    {v} = "{v}"' for v in values] + ["", f"{name} = {cls}  # alias used by operations/", ""]
         js += [f"export const {name} = Object.freeze({{"] + [f"  {v}: '{v}'," for v in values] + ["});", ""]
     files = {
         ROOT / "backend/common/enums.py": "\n".join(py),

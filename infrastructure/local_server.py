@@ -1,6 +1,6 @@
 """Run the API on http://localhost:8000 without AWS (development only, data is in memory).
 
-Set JWT_SECRET and DEMO_ACCESS_CODE first.
+Set JWT_SECRET and DEMO_ACCESS_CODE first. AI_MODE=mock avoids Bedrock.
 """
 import logging
 import sys
@@ -15,6 +15,19 @@ from common.depots import DEPOTS
 from common.store import Put, store
 from common.timeutil import now
 from core.handler import handler as core_handler
+from core.ops_handler import handler as ops_handler
+from ai.handler import handler as ai_handler
+from allocation.handler import handler as allocation_handler
+
+
+def pick(path):
+    if path.startswith("/api/v1/ai/"):
+        return ai_handler
+    if path == "/api/v1/allocations/simulate":
+        return allocation_handler
+    if path.startswith(("/api/v1/deliveries", "/api/v1/analytics", "/api/v1/map")):
+        return ops_handler
+    return core_handler
 
 # Section 11.4 stock, loaded into memory only. P4's seed script covers AWS.
 STOCK = {"BLANKETS": (40, 30, 20), "WINTER_CLOTHES": (25, 15, 10), "FOOD": (60, 40, 30)}
@@ -33,7 +46,7 @@ class Handler(BaseHTTPRequestHandler):
     def _dispatch(self):
         url = urlsplit(self.path)
         length = int(self.headers.get("Content-Length") or 0)
-        response = core_handler({
+        response = pick(url.path)({
             "httpMethod": self.command,
             "path": url.path,
             "queryStringParameters": dict(parse_qsl(url.query)) or None,

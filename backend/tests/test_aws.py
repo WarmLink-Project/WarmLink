@@ -88,3 +88,9 @@ def test_stock_transactions_on_dynamodb(aws):
     body = {"purpose": "REQUEST_EVIDENCE", "content_type": "image/jpeg", "file_name": "a.jpg"}
     data = call("POST", "/uploads/presign", body, user="USR-1001")[1]["data"]
     assert data["upload_url"].startswith("https://") and "policy" in data["fields"]
+
+
+def test_full_workflow_on_dynamodb(aws, monkeypatch):
+    from test_integration import test_full_workflow
+
+    test_full_workflow(monkeypatch)

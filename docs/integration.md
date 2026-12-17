@@ -54,3 +54,11 @@
    quantity or the stock. Reusing the same Idempotency-Key is always safe.
 6. P4's seed script must create INV-0001..INV-0009 with the fields in contracts/examples/inventory.get.
    Donations return NOT_FOUND until those records exist.
+7. Integrated by P2: Person 4's `operations.deps.default_deps()` now calls `common/ops_adapter.py`
+   (one-line change in a P4 file, please accept it). `common/enums.py` also exports upper-case
+   aliases (`ROLE = Role`, ...) because operations/ imports them that way.
+8. P3's `ai/audit_log.py` writes audit events with `store().transact`; the AI Lambda has the two
+   permissions that needs (PutItem on audit, UpdateItem on counters).
+9. SciPy: `scripts/build_scipy_layer.py` builds `layers/scipy/` (176 MB unzipped) and only the
+   Allocation Lambda uses it. If the layer is missing, `sam build` fails.
+10. The Operations Lambda routes live in `core/ops_handler.py`; add new operations routes there.

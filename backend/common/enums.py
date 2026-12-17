@@ -8,6 +8,8 @@ class Role(StrEnum):
     NGO = "NGO"
     VOLUNTEER = "VOLUNTEER"
 
+ROLE = Role  # alias used by operations/
+
 
 class RequestStatus(StrEnum):
     PENDING_VERIFICATION = "PENDING_VERIFICATION"
@@ -18,6 +20,8 @@ class RequestStatus(StrEnum):
     FULFILLED = "FULFILLED"
     COMPLETED = "COMPLETED"
 
+REQUEST_STATUS = RequestStatus  # alias used by operations/
+
 
 class DeliveryStatus(StrEnum):
     ASSIGNED = "ASSIGNED"
@@ -26,11 +30,15 @@ class DeliveryStatus(StrEnum):
     IN_TRANSIT = "IN_TRANSIT"
     DELIVERED = "DELIVERED"
 
+DELIVERY_STATUS = DeliveryStatus  # alias used by operations/
+
 
 class ResourceType(StrEnum):
     BLANKETS = "BLANKETS"
     WINTER_CLOTHES = "WINTER_CLOTHES"
     FOOD = "FOOD"
+
+RESOURCE_TYPE = ResourceType  # alias used by operations/
 
 
 class Severity(StrEnum):
@@ -38,6 +46,8 @@ class Severity(StrEnum):
     MEDIUM = "MEDIUM"
     HIGH = "HIGH"
     CRITICAL = "CRITICAL"
+
+SEVERITY = Severity  # alias used by operations/
 
 
 class VulnerableGroup(StrEnum):
@@ -47,29 +57,41 @@ class VulnerableGroup(StrEnum):
     DISABLED = "DISABLED"
     HOMELESS = "HOMELESS"
 
+VULNERABLE_GROUP = VulnerableGroup  # alias used by operations/
+
 
 class SolverMode(StrEnum):
     GREEDY = "GREEDY"
     MILP = "MILP"
     HYBRID = "HYBRID"
 
+SOLVER_MODE = SolverMode  # alias used by operations/
+
 
 class SolverUsed(StrEnum):
     GREEDY = "GREEDY"
     MILP = "MILP"
+
+SOLVER_USED = SolverUsed  # alias used by operations/
 
 
 class VerificationDecision(StrEnum):
     APPROVE = "APPROVE"
     REJECT = "REJECT"
 
+VERIFICATION_DECISION = VerificationDecision  # alias used by operations/
+
 
 class DonationStatus(StrEnum):
     RECEIVED = "RECEIVED"
 
+DONATION_STATUS = DonationStatus  # alias used by operations/
+
 
 class AllocationStatus(StrEnum):
     COMMITTED = "COMMITTED"
+
+ALLOCATION_STATUS = AllocationStatus  # alias used by operations/
 
 
 class AuditAction(StrEnum):
@@ -82,3 +104,5 @@ class AuditAction(StrEnum):
     DELIVERY_STATUS_CHANGED = "DELIVERY_STATUS_CHANGED"
     AI_EXTRACTION_RUN = "AI_EXTRACTION_RUN"
     AI_FALLBACK_USED = "AI_FALLBACK_USED"
+
+AUDIT_ACTION = AuditAction  # alias used by operations/

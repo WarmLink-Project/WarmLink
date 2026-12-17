@@ -42,6 +42,7 @@ def router(routes: dict):
             match = pattern.match(path)
             if match and route_method == method:
                 event["path_params"] = match.groupdict()
+                event["pathParameters"] = match.groupdict()  # same shape API Gateway uses
                 return func(event)
         raise NotFound("Route not found")
 
