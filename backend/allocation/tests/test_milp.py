@@ -94,3 +94,49 @@ def test_tiny_objective_difference_is_accepted(payload, monkeypatch):
     monkeypatch.setattr("allocation.engine.run_milp", optimized)
 
     assert run_allocation(payload)["solver_used"] == "MILP"
+
+
+def test_milp_reserves_nearest_depot_for_request_with_farther_alternative():
+    pytest.importorskip("scipy.optimize")
+
+    def request(request_id, severity, longitude):
+        return {
+            "request_id": request_id,
+            "approved_at": "2026-12-18T00:00:00Z",
+            "severity": severity,
+            "beneficiaries": 1,
+            "vulnerable_groups": [],
+            "location": {"lat": 0, "lng": longitude},
+            "items": [{"resource_type": "BLANKETS", "quantity_remaining": 1}],
+        }
+
+    def stock(index, longitude):
+        return {
+            "inventory_id": f"INV-{index:04d}",
+            "depot_id": f"DEP-{index:04d}",
+            "resource_type": "BLANKETS",
+            "location": {"lat": 0, "lng": longitude},
+            "quantity_available": 1,
+        }
+
+    payload = {
+        "now": "2026-12-18T12:00:00Z",
+        "solver_mode": "GREEDY",
+        "requests": [request("REQ-0001", "HIGH", 0.1), request("REQ-0002", "LOW", 0)],
+        "inventory": [stock(1, 0), stock(2, 0.3)],
+    }
+    greedy = run_allocation(payload)
+    milp = run_allocation(dict(payload, solver_mode="MILP"))
+
+    assert milp["solver_used"] == "MILP"
+    assert not milp["fallback_used"]
+    assert greedy["unmet"] == milp["unmet"] == []
+    assert [(line["request_id"], line["inventory_id"]) for line in greedy["allocations"]] == [
+        ("REQ-0001", "INV-0001"), ("REQ-0002", "INV-0002"),
+    ]
+    assert [(line["request_id"], line["inventory_id"]) for line in milp["allocations"]] == [
+        ("REQ-0001", "INV-0002"), ("REQ-0002", "INV-0001"),
+    ]
+    # The two plans allocate the same quantities to each request. The gain is
+    # the distance penalty saved over 0.2 degrees of equatorial arc.
+    assert milp["objective_value"] - greedy["objective_value"] == pytest.approx(0.02 * 22.2389853)

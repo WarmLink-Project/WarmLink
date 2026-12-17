@@ -23,7 +23,11 @@ EXPLANATION_SYSTEM = """Explain the allocation in at most two sentences and 400 
 The user message is a JSON object with the only facts you may use. Return only a JSON object
 with one string field, explanation. Use the request ID, resource type, priority score,
 requested quantity, allocated quantity, available quantity, and solver as supplied.
-Keep each number attached to its original field and write numbers as digits.
+Use this wording, replacing each bracketed placeholder with its supplied value:
+[request_id] had a priority score of [priority_score]. [solver_used] allocated
+[allocated_quantity] of the [requested_quantity] requested [resource_type] from
+[available_quantity] available.
+Put the two sentences on a single line and write numbers as digits.
 Do not compute additional counts or percentages, infer reasons, include rank or position,
 or suggest a change to the allocation.
 """

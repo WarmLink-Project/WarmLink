@@ -97,3 +97,32 @@ def test_invalid_quantities_are_rejected_before_bedrock(facts, bedrock, allocate
         explain(facts)
 
     bedrock.converse.assert_not_called()
+
+
+@pytest.mark.parametrize("text", [
+    "MILP allocated 20 of the 12 requested BLANKETS for REQ-0001.",
+    "MILP allocated 12 of the 20 requested BLANKETS from 20 available.",
+    "REQ-0001 had a priority score of 12. MILP allocated 12 of the 20 requested BLANKETS.",
+    "REQ-0001 had a priority score of 78.5. It requested 12 BLANKETS, and the MILP solver "
+    "allocated 20 from 12 available.",
+    "For REQ-0001, the MILP BLANKETS numbers were 12, 20, and 12.",
+    "MILP allocated 12 of the 20 requested BLANKETS. All demand was fulfilled.",
+])
+def test_incorrect_or_unverifiable_fact_associations_use_template(facts, bedrock, text):
+    respond(bedrock, text)
+
+    assert explain(facts) == (
+        "REQ-0001 had a priority score of 78.5. It requested 20 BLANKETS, and the MILP solver "
+        "allocated 12 from 12 available.",
+        "TEMPLATE",
+    )
+
+
+def test_correctly_associated_template_wording_is_accepted(facts, bedrock):
+    text = (
+        "REQ-0001 had a priority score of 78.5. It requested 20 BLANKETS, and the MILP solver "
+        "allocated 12 from 12 available."
+    )
+    respond(bedrock, text)
+
+    assert explain(facts) == (text, "BEDROCK")

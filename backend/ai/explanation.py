@@ -25,19 +25,14 @@ _FACTS_SCHEMA = {
         **{field: {"type": "integer", "minimum": 0} for field in _QUANTITIES},
     },
 }
-_REQUEST_ID = re.compile(r"\bREQ-\d+\b", re.IGNORECASE)
-_NUMBER = re.compile(r"[+\-−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][+\-]?\d+)?%?|[+\-−]?\.\d+%?")
-_CONTRACT_LABEL = re.compile(
-    r"\b(?:GREEDY|MILP|HYBRID|BLANKETS|WINTER[_ ]CLOTHES|FOOD)\b",
-    re.IGNORECASE,
-)
-_RANK = re.compile(r"\b(?:rank(?:s|ed|ing)?|position)\b", re.IGNORECASE)
-_NUMBER_WORD = re.compile(
-    r"\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
-    r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|"
-    r"thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|"
-    r"first|second|third|fourth|fifth|half|twice|double|triple)\b",
-    re.IGNORECASE,
+# Match whole statements so each captured number has exactly one meaning.
+_NUMBER = r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?"
+_PRIORITY_SENTENCE = r"{request_id} had a priority score of {priority_score}\. "
+_ALLOCATION_SENTENCES = (
+    r"{solver_used} allocated {allocated_quantity} of the {requested_quantity} requested {resource_type}"
+    r"(?: from {available_quantity} available)?(?: for {request_id})?\.",
+    r"It requested {requested_quantity} {resource_type}, and the {solver_used} solver "
+    r"allocated {allocated_quantity} from {available_quantity} available\.",
 )
 
 
@@ -59,22 +54,26 @@ def _validate_explanation(text, facts: dict) -> str:
     if not isinstance(text, str) or len(text) > 400 or not text.strip():
         raise ValueError("Expected a nonempty explanation of at most 400 characters")
 
-    if any(match.upper() != facts["request_id"] for match in _REQUEST_ID.findall(text)):
-        raise ValueError("Explanation refers to an unknown request")
-    prose = _REQUEST_ID.sub("", text)
-    if _RANK.search(prose) or _NUMBER_WORD.search(prose):
-        raise ValueError("Explanation uses a rank or a spelled-out number")
-    supplied_labels = {facts["solver_used"], facts["resource_type"]}
-    if any(label.upper().replace(" ", "_") not in supplied_labels
-           for label in _CONTRACT_LABEL.findall(prose)):
-        raise ValueError("Explanation names an unsupported resource or solver")
-    supplied = {Decimal(str(facts[field])) for field in ("priority_score", *_QUANTITIES)}
-    for token in _NUMBER.findall(prose):
-        if token.endswith("%") or Decimal(token.replace(",", "").replace("−", "-")) not in supplied:
-            raise ValueError("Explanation contains an unsupported number")
-    if len(re.split(r"(?<=[.!?])\s+", text.strip())) > 2:
-        raise ValueError("Explanation exceeds two sentences")
-    return text.strip()
+    text = text.strip()
+    fields = {field: f"(?P<{field}>{_NUMBER})" for field in ("priority_score", *_QUANTITIES)}
+    for field in ("request_id", "resource_type", "solver_used"):
+        fields[field] = re.escape(facts[field])
+
+    # "It requested" is only meaningful after the sentence naming the request.
+    allocation, with_pronoun = _ALLOCATION_SENTENCES
+    patterns = (allocation, _PRIORITY_SENTENCE + allocation, _PRIORITY_SENTENCE + with_pronoun)
+    for pattern in patterns:
+        match = re.fullmatch(pattern.format_map(fields), text, re.IGNORECASE)
+        if match is None:
+            continue
+        if all(
+            Decimal(value.replace(",", "")) == Decimal(str(facts[field]))
+            for field, value in match.groupdict().items()
+            if value is not None
+        ):
+            return text
+        break
+    raise ValueError("Explanation does not unambiguously match the allocation facts")
 
 
 def explain(facts: dict) -> tuple[str, str]:
