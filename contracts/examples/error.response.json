@@ -1,0 +1,13 @@
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invalid request data",
+    "details": [
+      {
+        "field": "items[0].quantity_requested",
+        "issue": "0 is less than the minimum of 1"
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "success": true,
+  "data": {
+    "token": "eyJ.example.token",
+    "expires_in": 7200,
+    "user": {
+      "user_id": "USR-3001",
+      "name": "Demo NGO",
+      "role": "NGO",
+      "organization": "WarmLink Demo NGO",
+      "created_at": "2026-12-17T00:00:00Z"
+    }
+  },
+  "message": "Signed in"
+}

@@ -1,0 +1,38 @@
+{
+  "success": true,
+  "data": {
+    "delivery_id": "DEL-0001",
+    "allocation_id": "ALC-0001",
+    "request_id": "REQ-0001",
+    "volunteer_id": "USR-4001",
+    "depot_id": "DEP-0001",
+    "pickup_location": {
+      "lat": 28.6315,
+      "lng": 77.2167
+    },
+    "drop_location": {
+      "lat": 28.6562,
+      "lng": 77.241,
+      "address": "Near Jama Masjid"
+    },
+    "items": [
+      {
+        "resource_type": "BLANKETS",
+        "quantity": 15
+      }
+    ],
+    "status": "ASSIGNED",
+    "status_history": [
+      {
+        "status": "ASSIGNED",
+        "at": "2026-12-18T11:00:00Z",
+        "by": "USR-3001"
+      }
+    ],
+    "proof": null,
+    "notes": "",
+    "created_at": "2026-12-18T11:00:00Z",
+    "updated_at": "2026-12-18T11:00:00Z"
+  },
+  "message": "Success"
+}

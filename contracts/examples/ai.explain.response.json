@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "data": {
+    "explanation": "REQ-0001 ranked 1 with priority 78.5. It asked for 20 BLANKETS and 12 were allocated from 12 available using the MILP solver.",
+    "source": "TEMPLATE"
+  },
+  "message": "Success"
+}

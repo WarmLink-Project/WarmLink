@@ -1,0 +1,25 @@
+{
+  "description": "Family of 5 on a rooftop, no blankets",
+  "language": "en",
+  "location": {
+    "lat": 28.6562,
+    "lng": 77.241,
+    "address": "Near Jama Masjid",
+    "area_label": "Old Delhi"
+  },
+  "beneficiaries": 12,
+  "vulnerable_groups": [
+    "CHILDREN"
+  ],
+  "severity": "HIGH",
+  "image_keys": [
+    "evidence/USR-1001/9f1c.jpg"
+  ],
+  "ai_extraction": null,
+  "items": [
+    {
+      "resource_type": "BLANKETS",
+      "quantity_requested": 15
+    }
+  ]
+}

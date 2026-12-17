@@ -1,0 +1,10 @@
+.env*
+!.env.example
+.venv/
+.aws-sam/
+node_modules/
+__pycache__/
+.pytest_cache/
+dist/
+*.zip
+samconfig.toml

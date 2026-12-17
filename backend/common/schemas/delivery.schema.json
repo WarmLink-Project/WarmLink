@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "delivery.schema.json",
+  "$defs": {
+    "create": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allocation_id",
+        "request_id",
+        "depot_id",
+        "volunteer_id"
+      ],
+      "properties": {
+        "allocation_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "request_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "depot_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "volunteer_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        }
+      }
+    },
+    "status_update": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "ASSIGNED",
+            "ACCEPTED",
+            "PICKED_UP",
+            "IN_TRANSIT",
+            "DELIVERED"
+          ]
+        },
+        "proof_key": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "delivery_id",
+        "allocation_id",
+        "request_id",
+        "volunteer_id",
+        "depot_id",
+        "pickup_location",
+        "drop_location",
+        "items",
+        "status",
+        "status_history",
+        "proof",
+        "notes",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "delivery_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "allocation_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "request_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "volunteer_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "depot_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "pickup_location": {
+          "$ref": "common.schema.json#/$defs/latLng"
+        },
+        "drop_location": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lat",
+            "lng",
+            "address"
+          ],
+          "properties": {
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            },
+            "address": {
+              "type": "string"
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "resource_type",
+              "quantity"
+            ],
+            "properties": {
+              "resource_type": {
+                "$ref": "common.schema.json#/$defs/resourceType"
+              },
+              "quantity": {
+                "$ref": "common.schema.json#/$defs/quantity"
+              }
+            }
+          }
+        },
+        "status": {
+          "enum": [
+            "ASSIGNED",
+            "ACCEPTED",
+            "PICKED_UP",
+            "IN_TRANSIT",
+            "DELIVERED"
+          ]
+        },
+        "status_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "at",
+              "by"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "ASSIGNED",
+                  "ACCEPTED",
+                  "PICKED_UP",
+                  "IN_TRANSIT",
+                  "DELIVERED"
+                ]
+              },
+              "at": {
+                "$ref": "common.schema.json#/$defs/timestamp"
+              },
+              "by": {
+                "$ref": "common.schema.json#/$defs/id"
+              }
+            }
+          }
+        },
+        "proof": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "s3_key",
+                "uploaded_at"
+              ],
+              "properties": {
+                "s3_key": {
+                  "type": "string"
+                },
+                "uploaded_at": {
+                  "$ref": "common.schema.json#/$defs/timestamp"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "updated_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "proof_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

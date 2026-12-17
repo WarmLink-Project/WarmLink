@@ -1,0 +1,32 @@
+{
+  "success": true,
+  "data": {
+    "resources": [
+      {
+        "resource_type": "BLANKETS",
+        "requested": 112,
+        "allocated": 0,
+        "delivered": 0,
+        "available": 90,
+        "donated": 0
+      },
+      {
+        "resource_type": "WINTER_CLOTHES",
+        "requested": 60,
+        "allocated": 0,
+        "delivered": 0,
+        "available": 50,
+        "donated": 0
+      },
+      {
+        "resource_type": "FOOD",
+        "requested": 102,
+        "allocated": 0,
+        "delivered": 0,
+        "available": 130,
+        "donated": 0
+      }
+    ]
+  },
+  "message": "Success"
+}

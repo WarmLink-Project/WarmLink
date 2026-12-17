@@ -1,0 +1,5 @@
+-r backend/requirements.txt
+boto3
+moto[dynamodb,ssm,s3]
+pytest
+pyyaml

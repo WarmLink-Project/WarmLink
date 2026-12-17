@@ -1,0 +1,9 @@
+{
+  "request_id": "REQ-0001",
+  "resource_type": "BLANKETS",
+  "priority_score": 78.5,
+  "requested_quantity": 20,
+  "allocated_quantity": 12,
+  "available_quantity": 12,
+  "solver_used": "MILP"
+}
