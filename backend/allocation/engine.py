@@ -1,9 +1,10 @@
-"""Validate allocation input and run the Greedy solver."""
+"""Validate allocation input and run the requested allocation mode."""
 
 from datetime import datetime
-from math import isfinite
+from math import isclose, isfinite
 
 from allocation.greedy import run_greedy
+from allocation.milp import MilpFailure, run_milp
 from allocation.validator import validate_result
 from common.errors import ValidationFailed
 from common.validation import validate
@@ -36,7 +37,7 @@ def _reject_duplicates(rows: list, key: str, field: str) -> None:
 
 
 def run_allocation(payload: dict) -> dict:
-    """Validate the input and return Greedy allocation results."""
+    """Validate the input and return validated allocation results."""
     try:
         validate(payload, "allocation.input.schema.json")
     except ValidationFailed as exc:
@@ -65,4 +66,19 @@ def run_allocation(payload: dict) -> dict:
     errors = validate_result(result, payload["requests"], payload["inventory"])
     if errors:
         raise RuntimeError("Invalid allocation result: " + "; ".join(errors))
-    return result
+    if payload["solver_mode"] == "GREEDY":
+        return result
+
+    try:
+        optimized = run_milp(payload, result)
+        if validate_result(optimized, payload["requests"], payload["inventory"]):
+            raise MilpFailure("MILP_VALIDATION_FAILED")
+        objective = optimized["objective_value"]
+        baseline = result["objective_value"]
+        if not isfinite(objective) or (
+            objective < baseline and not isclose(objective, baseline, rel_tol=1e-9, abs_tol=1e-6)
+        ):
+            raise MilpFailure("MILP_VALIDATION_FAILED")
+    except MilpFailure as exc:
+        return dict(result, fallback_used=True, fallback_reason=exc.args[0])
+    return optimized

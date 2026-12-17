@@ -24,6 +24,10 @@ def haversine_km(origin: dict, destination: dict) -> float:
     return 2 * EARTH_RADIUS_KM * asin(sqrt(min(1.0, haversine)))
 
 
+def allocation_coefficient(priority: float, distance_km: float) -> float:
+    return max(priority - 0.02 * distance_km, 0.01)
+
+
 def score_requests(payload: dict) -> list[dict]:
     """Return ranked score rows for a validated payload in the engine input shape."""
     config = payload.get("config", {})

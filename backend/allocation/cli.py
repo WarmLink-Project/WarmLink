@@ -12,7 +12,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, type=Path, help="allocation input JSON file")
     parser.add_argument("--mode", choices=[mode.value for mode in SolverMode],
-                        help="override the input solver mode (currently runs Greedy)")
+                        help="override the input solver mode")
     parser.add_argument("--output", type=Path, help="write result JSON to this file instead of stdout")
     args = parser.parse_args()
 

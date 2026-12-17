@@ -1,6 +1,6 @@
 """Allocate available stock in request priority and depot distance order."""
 
-from allocation.scoring import haversine_km, score_requests
+from allocation.scoring import allocation_coefficient, haversine_km, score_requests
 
 
 def run_greedy(payload: dict) -> dict:
@@ -33,7 +33,7 @@ def run_greedy(payload: dict) -> dict:
                 quantity = min(need, remaining[inventory_id])
                 remaining[inventory_id] -= quantity
                 need -= quantity
-                objective_value += quantity * max(priority - 0.02 * distance, 0.01)
+                objective_value += quantity * allocation_coefficient(priority, distance)
                 allocations.append({
                     "request_id": request_id,
                     "resource_type": resource,

@@ -44,7 +44,7 @@ def test_mode_override_and_output_file(tmp_path):
     payload["solver_mode"] = "UNKNOWN"
     source.write_text(json.dumps(payload))
 
-    process = run_cli("--input", str(source), "--mode", "HYBRID", "--output", str(target))
+    process = run_cli("--input", str(source), "--mode", "GREEDY", "--output", str(target))
 
     assert process.returncode == 0, process.stderr
     assert process.stdout == ""

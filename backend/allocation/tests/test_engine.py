@@ -10,7 +10,7 @@ from common.validation import validate
 @pytest.fixture
 def payload():
     return {
-        "solver_mode": "HYBRID",
+        "solver_mode": "GREEDY",
         "now": "2026-12-18T10:00:00Z",
         "requests": [{
             "request_id": "REQ-0001",
@@ -31,9 +31,7 @@ def payload():
     }
 
 
-@pytest.mark.parametrize("mode", ["GREEDY", "MILP", "HYBRID"])
-def test_valid_payload_returns_greedy_shortage(payload, mode):
-    payload["solver_mode"] = mode
+def test_valid_payload_returns_greedy_shortage(payload):
     original = deepcopy(payload)
 
     result = run_allocation(payload)
