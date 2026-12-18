@@ -1,6 +1,58 @@
 # operations (Person 4)
 
-Deliveries, analytics and map handlers, seed data and the E2E script. Status: **steps 2 to 6 of 7 done**. The demo comes next.
+Deliveries, analytics and map handlers, seed data and the E2E script. Status: **all 7 steps done**. Demo material is in `docs/demo/`.
+
+## Architecture and Lambda entry point
+
+```
+API Gateway (REST, /api/v1) -> operations.handler.handler(event, context)
+                                  |  routes by method + path, no business logic
+                                  v
+              deliveries_handler / analytics_handler / map_handler   (@endpoint: caller, roles, RuleError -> envelope)
+                                  |  business rules
+                                  v
+          delivery_rules.py, analytics.py, map_handler.build_markers   (pure functions, no AWS)
+                                  |  every AWS touchpoint
+                                  v
+                 deps.py  Deps (plain callables)  <-  default_deps() = P2's common/ modules
+```
+
+**Entry point:** `operations.handler.handler` (set this as the `Handler` of the Operations Lambda in `template.yaml`).
+Signature: `handler(event, context=None, deps=None)`. Lambda passes only `event` and `context`; `deps` is for tests.
+Without `deps`, it calls `default_deps()`, which raises `NotImplementedError` until P2 wires it (see "AWS integration").
+
+**Routing** (`operations/handler.py`). The method and path are read from a REST API (v1) event (`httpMethod`, `path`) or an HTTP API
+(v2) event (`requestContext.http.method`, `rawPath`). Matching starts at `/api/v1`, so a stage prefix (`/dev/api/v1/...`) is fine and a trailing
+slash is ignored. The `{id}` segment is copied into `pathParameters["id"]` on a copy of the event (API Gateway's own value wins); a base64 body is
+decoded. The matched endpoint function is then called as `func(event, context, deps=deps)`.
+
+| Method | Path (below `/api/v1`) | Function | Roles |
+|---|---|---|---|
+| POST | `/deliveries` | `deliveries_handler.create_delivery` | NGO (needs `Idempotency-Key`) |
+| GET | `/deliveries` | `deliveries_handler.list_deliveries` | NGO all, VOLUNTEER own |
+| GET | `/deliveries/{id}` | `deliveries_handler.get_delivery` | NGO, owning VOLUNTEER |
+| PATCH | `/deliveries/{id}/status` | `deliveries_handler.update_delivery_status` | owning VOLUNTEER |
+| GET | `/analytics/summary` | `analytics_handler.get_summary` | NGO, DONOR |
+| GET | `/analytics/resources` | `analytics_handler.get_resources` | NGO, DONOR |
+| GET | `/map/markers` | `map_handler.get_markers` | all roles, filtered by role |
+
+An unknown path, or a known path with another method, returns `404` with `{"success": false, "error": {"code": "NOT_FOUND", ...}}`
+(the contract has no 405 code, so none is invented). Authentication (`deps.get_caller`), role checks, validation and error envelopes stay inside the
+endpoint functions, so they behave exactly as before. CORS preflight (`OPTIONS`) is expected to be answered by API Gateway.
+
+**Dependencies:** Python 3.9+ (Lambda runs 3.12), standard library only. P2's `backend/common/` must be importable. Tests need `pytest`. The seed script needs `boto3`
+(already in the Lambda runtime). No other packages.
+
+**Run locally** (no AWS): every endpoint can be exercised with the in-memory fakes:
+
+```
+python -c "import sys; sys.path.insert(0, '.'); from operations.handler import handler; from operations.tests.fakes import Backend, make_deps, NGO; print(handler({'httpMethod': 'GET', 'path': '/api/v1/analytics/summary', 'test_caller': NGO}, None, deps=make_deps(Backend())))"
+```
+
+(run from the `backend` folder). For a full local API on localhost, see `operations/tests/fake_stack.py`, which `scripts/e2e.py` runs against.
+
+**AWS integration requirements:** see `P2_INTERFACE_REQUESTS.md`, sections 7 and 8 (Lambda wiring and the exact `default_deps()` checklist).
+Remaining P2 work: implement `default_deps()` (or hand over the real function names), add the routes and the Lambda in `template.yaml`, grant table and S3 access.
 
 ## delivery_rules.py
 Pure functions (no AWS, no clock) for the delivery lifecycle in architecture sections 6.2, 6.3 and 7.9.
@@ -94,7 +146,7 @@ Demo proof keys such as `proof/USR-4001/demo-DEL-0001.jpg` are placeholders: no 
 cd backend
 python -m pytest operations/tests -q
 
-Expected: `266 passed`.
+Expected: `308 passed` (includes `tests/test_handler.py`, the router tests).
 ```
 `common/enums.py` here is a temporary stub; P2's generated file replaces it.
 
