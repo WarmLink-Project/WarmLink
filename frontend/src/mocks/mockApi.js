@@ -42,7 +42,10 @@ const newRequest = (body, requester_id) => ({
 const call = (roles, fn) => async (...args) => {
   await new Promise((r) => setTimeout(r, 250))
   const user = DEMO_ACCOUNTS.find((u) => session.getToken() === `mock.${u.user_id}`)
-  if (!user) fail(401, 'UNAUTHENTICATED', 'Authentication required')
+  if (!user) {
+    window.dispatchEvent(new Event('warmlink:unauthorized'))
+    fail(401, 'UNAUTHENTICATED', 'Authentication required')
+  }
   if (roles.length && !roles.includes(user.role)) fail(403, 'FORBIDDEN', 'You do not have access to this action')
   return copy(fn(user, ...args))
 }
@@ -66,10 +69,13 @@ export const mockApi = {
     me: call([], (user) => ({ user })),
   },
   uploads: {
-    presign: call(['REQUESTER', 'VOLUNTEER'], (user, body) => ({
-      upload_url: 'mock://upload', fields: {}, expires_in: 300,
-      s3_key: `${body.purpose === 'DELIVERY_PROOF' ? 'proof' : 'evidence'}/${user.user_id}/${Date.now()}.jpg`,
-    })),
+    presign: call(['REQUESTER', 'VOLUNTEER'], (user, body) => {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(body.content_type)) invalid('Unsupported image type')
+      const allowed = user.role === 'REQUESTER' ? 'REQUEST_EVIDENCE' : 'DELIVERY_PROOF'
+      if (body.purpose !== allowed) fail(403, 'FORBIDDEN', 'This account cannot upload for that purpose')
+      const s3_key = `${allowed === 'DELIVERY_PROOF' ? 'proof' : 'evidence'}/${user.user_id}/${Date.now()}-${Math.random().toString(16).slice(2, 8)}.jpg`
+      return { upload_url: 'mock://upload', fields: { key: s3_key, 'Content-Type': body.content_type }, s3_key, expires_in: 300 }
+    }),
   },
   ai: {
     extract: call(['REQUESTER'], () => ({ source: 'FALLBACK', extraction: { beneficiaries: 12, items: [{ resource_type: 'BLANKETS', quantity: 15 }], vulnerable_groups: ['CHILDREN'], severity: 'HIGH', confidence: 0.5, requires_human_verification: true, summary: 'Mock extraction. Please review.' } })),
@@ -188,7 +194,12 @@ export const mockApi = {
       if (d.volunteer_id !== user.user_id) fail(403, 'FORBIDDEN', 'Not your delivery')
       const steps = ['ASSIGNED', 'ACCEPTED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED']
       if (steps.indexOf(body.status) !== steps.indexOf(d.status) + 1) fail(409, 'INVALID_TRANSITION', 'Delivery status cannot change that way')
-      Object.assign(d, { status: body.status, proof: body.proof || d.proof, updated_at: now() })
+      if (body.status === 'DELIVERED') {
+        if (!body.proof_key) invalid('A proof photo is required to mark a delivery as delivered')
+        if (!body.proof_key.startsWith(`proof/${user.user_id}/`)) invalid('Invalid proof photo')
+        d.proof = { s3_key: body.proof_key, uploaded_at: now() }
+      }
+      Object.assign(d, { status: body.status, updated_at: now() })
       d.status_history.push({ status: body.status, at: now(), by: user.user_id })
       if (body.status === 'DELIVERED') {
         const r = find(db.requests, 'request_id', d.request_id)

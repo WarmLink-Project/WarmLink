@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../services'
 import { useAuth } from '../../context/AuthContext'
 import { DELIVERY_STATUS } from '../../constants/enums'
+import { uploadImage, checkImage } from '../../services/upload'
 
 const STEPS = [
   DELIVERY_STATUS.ASSIGNED,
@@ -32,6 +33,7 @@ export default function Deliveries() {
   const [busyId, setBusyId] = useState(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [proofs, setProofs] = useState({})
 
   const loadDeliveries = useCallback(async () => {
     setLoading(true)
@@ -57,14 +59,22 @@ export default function Deliveries() {
 
     if (!nextStatus) return
 
+    const proofFile = proofs[delivery.delivery_id]
+    if (nextStatus === DELIVERY_STATUS.DELIVERED && !proofFile) {
+      setError('Add a proof photo before marking this delivery as delivered.')
+      return
+    }
+
     setBusyId(delivery.delivery_id)
     setError('')
     setMessage('')
 
     try {
-      await api.deliveries.updateStatus(delivery.delivery_id, {
-        status: nextStatus,
-      })
+      const update = { status: nextStatus }
+      if (nextStatus === DELIVERY_STATUS.DELIVERED) {
+        update.proof_key = await uploadImage(proofFile, 'DELIVERY_PROOF')
+      }
+      await api.deliveries.updateStatus(delivery.delivery_id, update)
 
       setMessage(`${delivery.delivery_id} updated to ${nextStatus.replaceAll('_', ' ')}`)
       await loadDeliveries()
@@ -206,6 +216,24 @@ export default function Deliveries() {
                     <span>Delivered</span>
                   </div>
                 </div>
+
+                {delivery.status === 'IN_TRANSIT' && (
+                  <label className="mt-5 block text-sm font-medium text-slate-700">
+                    Proof photo (required to finish)
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => {
+                        const file = e.target.files[0]
+                        const problem = file ? checkImage(file) : ''
+                        if (problem) { setError(problem); e.target.value = ''; return }
+                        setError('')
+                        setProofs((p) => ({ ...p, [delivery.delivery_id]: file }))
+                      }}
+                      className="mt-1 block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2"
+                    />
+                  </label>
+                )}
 
                 {!completed && (
                   <button

@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { api } from '../services'
+import { uploadImage, checkImage } from '../services/upload'
 
 const DEPOTS = [
   ['DEP-0001', 'Connaught Place'],
@@ -37,6 +38,7 @@ export default function CreateForm({ role, onDone }) {
 
   const [aiExtraction, setAiExtraction] = useState(null)
   const [aiSource, setAiSource] = useState('')
+  const [evidence, setEvidence] = useState([])
 
   function updateQuantity(type, value) {
     setQuantities((previous) => ({
@@ -139,6 +141,8 @@ export default function CreateForm({ role, onDone }) {
             }
           : null
 
+        const image_keys = await Promise.all(evidence.map((f) => uploadImage(f, 'REQUEST_EVIDENCE')))
+
         await api.requests.create({
           description: values.description,
           language: 'en',
@@ -151,7 +155,7 @@ export default function CreateForm({ role, onDone }) {
             area_label: values.address,
           },
           vulnerable_groups: aiExtraction?.vulnerable_groups || [],
-          image_keys: [],
+          image_keys,
           ai_extraction: reviewedExtraction,
           items,
         })
@@ -162,6 +166,7 @@ export default function CreateForm({ role, onDone }) {
         setQuantities(emptyQuantities)
         setAiExtraction(null)
         setAiSource('')
+        setEvidence([])
       } else {
         await api.donations.create({
           depot_id: values.depot_id,
@@ -330,6 +335,25 @@ export default function CreateForm({ role, onDone }) {
             maxLength="500"
             placeholder="Add a message about your donation..."
             className={field}
+          />
+        </label>
+      )}
+
+      {isRequest && (
+        <label className="sm:col-span-3">
+          Photos as evidence (optional, up to 3)
+          <input
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => {
+              const files = [...e.target.files]
+              const problem = files.length > 3 ? 'Choose at most 3 photos.' : files.map(checkImage).find(Boolean)
+              if (problem) { setError(problem); e.target.value = ''; setEvidence([]); return }
+              setError('')
+              setEvidence(files)
+            }}
+            className="mt-1 block w-full text-sm font-normal file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2"
           />
         </label>
       )}
