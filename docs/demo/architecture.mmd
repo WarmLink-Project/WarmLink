@@ -1,0 +1,16 @@
+flowchart LR
+  FE["React + Vite SPA (Amplify Hosting)"]
+  FE -->|"HTTPS /api/v1 + JWT"| APIGW["API Gateway"]
+  APIGW --> CORE["Lambda Core: auth, requests, donations, inventory, uploads, allocations commit and read, audit"]
+  APIGW --> AI["Lambda Ai: extract, explain"]
+  APIGW --> ALLOC["Lambda Allocation: simulate"]
+  APIGW --> OPS["Lambda Operations: deliveries, analytics, map"]
+  CORE --> DDB[("DynamoDB")]
+  OPS --> DDB
+  ALLOC -->|"read via repo"| DDB
+  CORE --> S3[("S3 private bucket")]
+  OPS --> S3
+  AI --> S3
+  AI --> BR["Amazon Bedrock"]
+  ALLOC -.->|"imports"| ENG["allocation engine (pure Python)"]
+  CORE -.->|"imports for commit validation"| ENG

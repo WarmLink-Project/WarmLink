@@ -63,3 +63,35 @@ plus `ROLE`, `AUDIT_ACTION` (with `DELIVERY_ASSIGNED`, `DELIVERY_STATUS_CHANGED`
 - **Floats**: the seed converts lat/lng and scores to `Decimal` before writing. Your repo reads will return `Decimal`; convert to float
   or int in responses.
 - The seed writes the same entity shapes as section 6.3 (no `image_urls`, `proof_url`); it does not go through your handlers.
+
+
+## 7. Lambda wiring (template.yaml, P2)
+- **Handler:** `operations.handler.handler`, Python 3.12. The code package must contain both `backend/operations/` and `backend/common/` (`CodeUri: backend/`).
+  No extra Python packages are needed.
+- **Event format:** REST API (architecture 16.2). HTTP API v2 events also work. Proxy integration, `/api/v1` prefix.
+- **Routes to point at this one Lambda:**
+  `POST /deliveries`, `GET /deliveries`, `GET /deliveries/{id}`, `PATCH /deliveries/{id}/status`,
+  `GET /analytics/summary`, `GET /analytics/resources`, `GET /map/markers`.
+  The router matches paths itself, so one `{proxy+}` resource would also work, but explicit routes give you per-route CORS.
+- **Environment variables:** the table names (`REQUESTS_TABLE`, `INVENTORY_TABLE`, `DONATIONS_TABLE`, `ALLOCATIONS_TABLE`, `DELIVERIES_TABLE`, `AUDIT_TABLE`,
+  `IDEMPOTENCY_TABLE`, `COUNTERS_TABLE`), the uploads bucket name, and the JWT secret via SSM as your auth needs.
+- **IAM:** read/write on deliveries, audit, idempotency, counters; read and `TransactWriteItems` on requests; read on inventory, donations, allocations;
+  `s3:GetObject` on `proof/*` (presigned GET) and `HeadObject` if you check that a proof key exists. Query on `warmlink-deliveries/volunteer-index`.
+- **Unmatched routes** return the standard `NOT_FOUND` envelope built by your `error(...)`.
+
+## 8. `default_deps()` checklist (operations/deps.py)
+`default_deps()` must return `Deps(...)` with these fields. Nothing else in `operations/` changes. Left to P2 because it depends on names only P2 knows:
+
+| `Deps` field | P2 provides | Notes |
+|---|---|---|
+| `get_caller(event)` | decode JWT from `Authorization: Bearer` -> `{"user_id", "role"}` | **Must raise `operations.delivery_rules.RuleError("UNAUTHENTICATED", msg)`**. If your auth raises its own exception, convert it in this adapter, because P4's `@endpoint` only turns `RuleError` into an envelope. |
+| `ok(data, status=200)`, `error(code, message, details=None)` | `common.responses` | Return the Lambda proxy dict with CORS headers. `error` status from the section 7.1 table. |
+| `now()`, `next_id(prefix)`, `make_audit(...)` | `common.ids`, `common.audit` | `make_audit` builds only; the write functions persist it |
+| `presign_get(key)` | S3 presigned GET, 15 minutes | return None if the key is missing |
+| `get_request`, `get_allocation`, `get_delivery`, `find_delivery`, `list_deliveries`, `list_requests`, `list_inventory`, `list_donations`, `idempotency_get` | `repo.py` reads | return plain dicts; convert `Decimal` to int/float |
+| `get_depot`, `list_depots`, `get_user` | `common.depots`, `common.demo_users` | static data, no table |
+| `create_delivery`, `update_delivery_status`, `record_delivery_tx` | `repo.py` transactions (see section 3) | raise `RepoDuplicate`, `RepoConflict`, `RepoStaleVersion` from `operations.deps` |
+| enums | `common/enums.py` generated | attribute name == value (section 4) |
+
+Done when: `python scripts/e2e.py --base-url <dev stack> --access-code <code>` shows no FAIL (E2E-13, 14, 16 in particular).
+Until then, nothing in the router or handlers is blocked: tests inject fakes.
