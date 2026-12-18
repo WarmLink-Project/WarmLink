@@ -15,15 +15,18 @@ function Screens() {
 
   if (!user) return <Login />
 
+  // Pages that belong to one role send everyone else back to their dashboard
+  const only = (roles, page) => (roles.includes(user.role) ? page : <Navigate to="/" replace />)
+
   return (
     <Routes>
       <Route element={<AppLayout />}>
         <Route path="/" element={<Dashboard key={user.user_id} />} />
-        <Route path="/inventory" element={<Inventory />} />
-        <Route path="/allocation" element={<Allocation />} />
-        <Route path="/deliveries" element={<Deliveries />} />
-        <Route path="/delivery-management" element={<DeliveryManagement />} />
-        <Route path="/analytics" element={<Analytics />} />
+        <Route path="/inventory" element={only(['NGO', 'DONOR'], <Inventory />)} />
+        <Route path="/allocation" element={only(['NGO'], <Allocation />)} />
+        <Route path="/deliveries" element={only(['VOLUNTEER'], <Deliveries />)} />
+        <Route path="/delivery-management" element={only(['NGO'], <DeliveryManagement />)} />
+        <Route path="/analytics" element={only(['NGO'], <Analytics />)} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
