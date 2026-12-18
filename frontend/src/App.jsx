@@ -9,6 +9,7 @@ import Allocation from './pages/Allocation'
 import Deliveries from './pages/volunteer/Deliveries'
 import DeliveryManagement from './pages/ngo/DeliveryManagement'
 import Analytics from './pages/ngo/Analytics'
+import MapView from './pages/MapView'
 
 function Screens() {
   const { user } = useAuth()
@@ -26,6 +27,7 @@ function Screens() {
         <Route path="/allocation" element={only(['NGO'], <Allocation />)} />
         <Route path="/deliveries" element={only(['VOLUNTEER'], <Deliveries />)} />
         <Route path="/delivery-management" element={only(['NGO'], <DeliveryManagement />)} />
+        <Route path="/map" element={only(['NGO', 'VOLUNTEER'], <MapView />)} />
         <Route path="/analytics" element={only(['NGO'], <Analytics />)} />
       </Route>
 

@@ -51,6 +51,12 @@ export default function AppLayout() {
               </NavLink>
             )}
 
+            {['NGO', 'VOLUNTEER'].includes(user.role) && (
+              <NavLink to="/map" className={linkClass}>
+                Map
+              </NavLink>
+            )}
+
             {showDeliveries && (
               <NavLink to="/deliveries" className={linkClass}>
                 Deliveries

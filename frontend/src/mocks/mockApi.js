@@ -224,8 +224,13 @@ export const mockApi = {
     }) })),
   },
   map: {
-    markers: call(['NGO', 'VOLUNTEER'], () => ({ markers: db.requests.filter((r) => r.status !== 'REJECTED').map((r) => ({
-      marker_id: r.request_id, kind: 'REQUEST', lat: r.location.lat, lng: r.location.lng, label: `${r.beneficiaries} people, ${r.severity}`, severity: r.severity, status: r.status, ref_id: r.request_id })) })),
+    markers: call(['NGO', 'VOLUNTEER'], () => ({ markers: [
+      ...db.requests.filter((r) => r.status !== 'REJECTED').map((r) => ({
+        marker_id: r.request_id, kind: 'REQUEST', lat: r.location.lat, lng: r.location.lng, label: `${r.beneficiaries} people, ${r.severity}`, severity: r.severity, status: r.status, ref_id: r.request_id })),
+      ...Object.entries(DEPOTS).map(([id, d]) => ({ marker_id: id, kind: 'DEPOT', lat: d.location.lat, lng: d.location.lng, label: `${d.depot_name} depot`, severity: null, status: null, ref_id: id })),
+      ...db.deliveries.map((d) => ({ marker_id: d.delivery_id, kind: 'DELIVERY', lat: d.drop_location.lat, lng: d.drop_location.lng, label: `Delivery to ${d.drop_location.address}`,
+        severity: db.requests.find((r) => r.request_id === d.request_id)?.severity ?? null, status: d.status, ref_id: d.delivery_id })),
+    ] })),
   },
   audit: { list: call(['NGO'], () => list(db.audit)) },
 }

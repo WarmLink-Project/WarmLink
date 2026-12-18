@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../services'
 import { useAuth } from '../../context/AuthContext'
 import { DELIVERY_STATUS } from '../../constants/enums'
-import { uploadImage, checkImage } from '../../services/upload'
+import { uploadImage } from '../../services/upload'
+import { DeliveryMap, ProofUpload } from '../../maps'
 
 const STEPS = [
   DELIVERY_STATUS.ASSIGNED,
@@ -33,7 +34,6 @@ export default function Deliveries() {
   const [busyId, setBusyId] = useState(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
-  const [proofs, setProofs] = useState({})
 
   const loadDeliveries = useCallback(async () => {
     setLoading(true)
@@ -53,13 +53,13 @@ export default function Deliveries() {
     loadDeliveries()
   }, [loadDeliveries])
 
-  async function advanceDelivery(delivery) {
+  async function advanceDelivery(delivery, file) {
     const currentIndex = STEPS.indexOf(delivery.status)
     const nextStatus = STEPS[currentIndex + 1]
 
     if (!nextStatus) return
 
-    const proofFile = proofs[delivery.delivery_id]
+    const proofFile = file
     if (nextStatus === DELIVERY_STATUS.DELIVERED && !proofFile) {
       setError('Add a proof photo before marking this delivery as delivered.')
       return
@@ -80,6 +80,7 @@ export default function Deliveries() {
       await loadDeliveries()
     } catch (err) {
       setError(err.message || 'Could not update delivery')
+      if (file) throw err // lets the proof box show its own error
     } finally {
       setBusyId(null)
     }
@@ -217,25 +218,17 @@ export default function Deliveries() {
                   </div>
                 </div>
 
+                <div className="mt-4">
+                  <DeliveryMap delivery={delivery} height="220px" />
+                </div>
+
                 {delivery.status === 'IN_TRANSIT' && (
-                  <label className="mt-5 block text-sm font-medium text-slate-700">
-                    Proof photo (required to finish)
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={(e) => {
-                        const file = e.target.files[0]
-                        const problem = file ? checkImage(file) : ''
-                        if (problem) { setError(problem); e.target.value = ''; return }
-                        setError('')
-                        setProofs((p) => ({ ...p, [delivery.delivery_id]: file }))
-                      }}
-                      className="mt-1 block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2"
-                    />
-                  </label>
+                  <div className="mt-5">
+                    <ProofUpload onSubmit={(file) => advanceDelivery(delivery, file)} disabled={busyId === delivery.delivery_id} />
+                  </div>
                 )}
 
-                {!completed && (
+                {!completed && delivery.status !== 'IN_TRANSIT' && (
                   <button
                     onClick={() => advanceDelivery(delivery)}
                     disabled={busyId === delivery.delivery_id}
