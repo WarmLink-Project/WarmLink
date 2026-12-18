@@ -1,0 +1,115 @@
+{
+  "_note": "DEMO DATA. Fixed demonstration coordinates and records, not operational data.",
+  "markers": [
+    {
+      "marker_id": "REQ-0001",
+      "kind": "REQUEST",
+      "lat": 28.6562,
+      "lng": 77.241,
+      "label": "12 people, HIGH",
+      "severity": "HIGH",
+      "status": "APPROVED",
+      "ref_id": "REQ-0001"
+    },
+    {
+      "marker_id": "REQ-0002",
+      "kind": "REQUEST",
+      "lat": 28.67,
+      "lng": 77.25,
+      "label": "40 people, CRITICAL",
+      "severity": "CRITICAL",
+      "status": "APPROVED",
+      "ref_id": "REQ-0002"
+    },
+    {
+      "marker_id": "REQ-0003",
+      "kind": "REQUEST",
+      "lat": 28.5355,
+      "lng": 77.275,
+      "label": "8 people, MEDIUM",
+      "severity": "MEDIUM",
+      "status": "APPROVED",
+      "ref_id": "REQ-0003"
+    },
+    {
+      "marker_id": "REQ-0004",
+      "kind": "REQUEST",
+      "lat": 28.5244,
+      "lng": 77.1855,
+      "label": "20 people, HIGH",
+      "severity": "HIGH",
+      "status": "APPROVED",
+      "ref_id": "REQ-0004"
+    },
+    {
+      "marker_id": "REQ-0005",
+      "kind": "REQUEST",
+      "lat": 28.609,
+      "lng": 76.9855,
+      "label": "15 people, MEDIUM",
+      "severity": "MEDIUM",
+      "status": "PENDING_VERIFICATION",
+      "ref_id": "REQ-0005"
+    },
+    {
+      "marker_id": "REQ-0006",
+      "kind": "REQUEST",
+      "lat": 28.67,
+      "lng": 77.289,
+      "label": "6 people, LOW",
+      "severity": "LOW",
+      "status": "PENDING_VERIFICATION",
+      "ref_id": "REQ-0006"
+    },
+    {
+      "marker_id": "REQ-0007",
+      "kind": "REQUEST",
+      "lat": 28.6519,
+      "lng": 77.1909,
+      "label": "10 people, HIGH",
+      "severity": "HIGH",
+      "status": "REJECTED",
+      "ref_id": "REQ-0007"
+    },
+    {
+      "marker_id": "REQ-0008",
+      "kind": "REQUEST",
+      "lat": 28.5245,
+      "lng": 77.2066,
+      "label": "25 people, HIGH",
+      "severity": "HIGH",
+      "status": "APPROVED",
+      "ref_id": "REQ-0008"
+    },
+    {
+      "marker_id": "DEP-0001",
+      "kind": "DEPOT",
+      "lat": 28.6315,
+      "lng": 77.2167,
+      "label": "Connaught Place depot",
+      "severity": null,
+      "status": null,
+      "ref_id": "DEP-0001"
+    },
+    {
+      "marker_id": "DEP-0002",
+      "kind": "DEPOT",
+      "lat": 28.738,
+      "lng": 77.0822,
+      "label": "Rohini depot",
+      "severity": null,
+      "status": null,
+      "ref_id": "DEP-0002"
+    },
+    {
+      "marker_id": "DEP-0003",
+      "kind": "DEPOT",
+      "lat": 28.5921,
+      "lng": 77.046,
+      "label": "Dwarka depot",
+      "severity": null,
+      "status": null,
+      "ref_id": "DEP-0003"
+    }
+  ]
+}
