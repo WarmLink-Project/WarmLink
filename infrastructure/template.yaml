@@ -12,6 +12,9 @@ Parameters:
   BedrockRegion: {Type: String, Default: ap-south-1}
   AiMode: {Type: String, Default: mock, AllowedValues: [mock, bedrock]}
 
+Conditions:
+  FrontendIsLocal: !Equals [!Ref FrontendOrigin, "http://localhost:5173"]
+
 Globals:
   Function:
     Runtime: python3.12
@@ -73,7 +76,7 @@ Resources:
           - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
       CorsConfiguration:
         CorsRules:
-          - AllowedOrigins: [!Ref FrontendOrigin, "http://localhost:5173"]
+          - AllowedOrigins: !If [FrontendIsLocal, ["http://localhost:5173"], [!Ref FrontendOrigin, "http://localhost:5173"]]
             AllowedMethods: [GET, POST]
             AllowedHeaders: ["*"]
 
