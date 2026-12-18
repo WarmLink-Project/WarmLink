@@ -2,8 +2,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { ROLE } from '../constants/enums'
 import { api } from '../services'
 import CreateForm from './CreateForm'
+import RequesterDashboard from './requester/RequesterDashboard'
+import DonorDashboard from './donor/DonorDashboard'
+import NgoDashboard from './ngo/NgoDashboard'
 
 const items = (list) =>
   list
@@ -46,6 +50,24 @@ const VIEWS = {
 
 export default function Dashboard() {
   const { user } = useAuth()
+  const role = user.role
+
+  if (role === ROLE.REQUESTER) {
+    return <RequesterDashboard />
+  }
+
+  if (role === ROLE.DONOR) {
+    return <DonorDashboard />
+  }
+
+  if (role === ROLE.NGO) {
+    return <NgoDashboard />
+  }
+
+  return <RoleDashboard user={user} />
+}
+
+function RoleDashboard({ user }) {
   const role = user.role
   const view = VIEWS[role]
 
