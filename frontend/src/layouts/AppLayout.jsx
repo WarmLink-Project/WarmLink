@@ -45,6 +45,12 @@ export default function AppLayout() {
               </NavLink>
             )}
 
+            {showDeliveryManagement && (
+              <NavLink to="/analytics" className={linkClass}>
+                Analytics
+              </NavLink>
+            )}
+
             {showDeliveries && (
               <NavLink to="/deliveries" className={linkClass}>
                 Deliveries

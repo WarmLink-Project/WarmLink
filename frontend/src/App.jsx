@@ -8,6 +8,7 @@ import Inventory from './pages/Inventory'
 import Allocation from './pages/Allocation'
 import Deliveries from './pages/volunteer/Deliveries'
 import DeliveryManagement from './pages/ngo/DeliveryManagement'
+import Analytics from './pages/ngo/Analytics'
 
 function Screens() {
   const { user } = useAuth()
@@ -22,6 +23,7 @@ function Screens() {
         <Route path="/allocation" element={<Allocation />} />
         <Route path="/deliveries" element={<Deliveries />} />
         <Route path="/delivery-management" element={<DeliveryManagement />} />
+        <Route path="/analytics" element={<Analytics />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
