@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "data": {
+    "extraction": {
+      "beneficiaries": 12,
+      "items": [
+        {
+          "resource_type": "BLANKETS",
+          "quantity": 15
+        },
+        {
+          "resource_type": "FOOD",
+          "quantity": 24
+        }
+      ],
+      "vulnerable_groups": [
+        "CHILDREN"
+      ],
+      "severity": "HIGH",
+      "confidence": 0.86,
+      "requires_human_verification": false,
+      "summary": "12 people including children without blankets or food."
+    },
+    "source": "BEDROCK"
+  },
+  "message": "Success"
+}

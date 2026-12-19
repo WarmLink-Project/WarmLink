@@ -81,8 +81,7 @@ class Deps:
 
 
 def default_deps() -> Deps:
-    """Adapter over P2's common/ modules. Filled in at integration (build step 8), once P2 publishes signatures."""
-    raise NotImplementedError(
-        "operations.deps.default_deps() is wired to Person 2's common/ modules at integration. "
-        "Until then pass `deps=` explicitly (tests use operations/tests/fakes.py)."
-    )
+    """Adapter over P2's common/ modules (wired by P2 at integration; code in common/ops_adapter.py)."""
+    from common.ops_adapter import build_deps
+
+    return build_deps(Deps, RepoConflict, RepoDuplicate, RepoStaleVersion)

@@ -211,12 +211,6 @@ class TestPreserved:
 
 # ======================================================================= Lambda signature
 
-def test_lambda_signature_without_deps_needs_p2_wiring():
-    """Lambda calls handler(event, context). Until P2 wires default_deps(), that is a clear NotImplementedError."""
-    with pytest.raises(NotImplementedError, match="default_deps"):
-        router.handler({"httpMethod": "GET", "path": f"{P}/deliveries"}, None)
-
-
 def test_default_deps_is_used_when_wired(monkeypatch, deps):
     monkeypatch.setattr(router, "default_deps", lambda: deps)
     status, _ = parse(router.handler(rest("GET", f"{P}/analytics/summary", NGO)))

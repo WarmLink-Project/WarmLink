@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "request.schema.json",
+  "$defs": {
+    "create": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "language",
+        "location",
+        "beneficiaries",
+        "vulnerable_groups",
+        "severity",
+        "items",
+        "image_keys",
+        "ai_extraction"
+      ],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2}$"
+        },
+        "location": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lat",
+            "lng",
+            "address",
+            "area_label"
+          ],
+          "properties": {
+            "lat": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "lng": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "address": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "area_label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        },
+        "beneficiaries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "vulnerable_groups": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/vulnerableGroup"
+          },
+          "uniqueItems": true
+        },
+        "severity": {
+          "$ref": "common.schema.json#/$defs/severity"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "resource_type",
+              "quantity_requested"
+            ],
+            "properties": {
+              "resource_type": {
+                "$ref": "common.schema.json#/$defs/resourceType"
+              },
+              "quantity_requested": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "image_keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "ai_extraction": {
+          "anyOf": [
+            {
+              "$ref": "ai.extraction.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "version"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "APPROVE",
+            "REJECT"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "severity": {
+          "$ref": "common.schema.json#/$defs/severity"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "REJECT"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "requester_id",
+        "description",
+        "language",
+        "location",
+        "beneficiaries",
+        "vulnerable_groups",
+        "severity",
+        "items",
+        "image_keys",
+        "ai_extraction",
+        "status",
+        "verification",
+        "approved_at",
+        "version",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "request_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "requester_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2}$"
+        },
+        "location": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lat",
+            "lng",
+            "address",
+            "area_label"
+          ],
+          "properties": {
+            "lat": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "lng": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "address": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "area_label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        },
+        "beneficiaries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "vulnerable_groups": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/vulnerableGroup"
+          },
+          "uniqueItems": true
+        },
+        "severity": {
+          "$ref": "common.schema.json#/$defs/severity"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "resource_type",
+              "quantity_requested",
+              "quantity_allocated",
+              "quantity_delivered"
+            ],
+            "properties": {
+              "resource_type": {
+                "$ref": "common.schema.json#/$defs/resourceType"
+              },
+              "quantity_requested": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "quantity_allocated": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "quantity_delivered": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "image_keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "ai_extraction": {
+          "anyOf": [
+            {
+              "$ref": "ai.extraction.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "PENDING_VERIFICATION",
+            "REJECTED",
+            "APPROVED",
+            "ALLOCATED",
+            "PARTIALLY_FULFILLED",
+            "FULFILLED",
+            "COMPLETED"
+          ]
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "decision",
+                "verified_by",
+                "reason",
+                "decided_at"
+              ],
+              "properties": {
+                "decision": {
+                  "enum": [
+                    "APPROVE",
+                    "REJECT"
+                  ]
+                },
+                "verified_by": {
+                  "$ref": "common.schema.json#/$defs/id"
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "decided_at": {
+                  "$ref": "common.schema.json#/$defs/timestamp"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approved_at": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "updated_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "image_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

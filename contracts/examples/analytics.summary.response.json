@@ -1,0 +1,31 @@
+{
+  "success": true,
+  "data": {
+    "requests": {
+      "total": 8,
+      "by_status": {
+        "APPROVED": 5,
+        "PENDING_VERIFICATION": 2,
+        "REJECTED": 1
+      },
+      "by_severity": {
+        "CRITICAL": 1,
+        "HIGH": 4,
+        "MEDIUM": 2,
+        "LOW": 1
+      }
+    },
+    "beneficiaries_total": 136,
+    "deliveries": {
+      "total": 0,
+      "by_status": {}
+    },
+    "fulfillment_rate": 0,
+    "inventory_totals": {
+      "BLANKETS": 90,
+      "WINTER_CLOTHES": 50,
+      "FOOD": 130
+    }
+  },
+  "message": "Success"
+}

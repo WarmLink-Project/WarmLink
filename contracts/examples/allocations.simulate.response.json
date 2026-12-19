@@ -1,0 +1,43 @@
+{
+  "success": true,
+  "data": {
+    "solver_used": "MILP",
+    "fallback_used": false,
+    "fallback_reason": null,
+    "objective_value": 1175.2,
+    "allocations": [
+      {
+        "request_id": "REQ-0001",
+        "resource_type": "BLANKETS",
+        "inventory_id": "INV-0001",
+        "depot_id": "DEP-0001",
+        "quantity": 15,
+        "priority_score": 78.5,
+        "rank": 1
+      }
+    ],
+    "request_scores": [
+      {
+        "request_id": "REQ-0001",
+        "priority_score": 78.5,
+        "rank": 1,
+        "components": {
+          "S": 75,
+          "V": 30,
+          "N": 24,
+          "W": 40,
+          "L": 94
+        }
+      }
+    ],
+    "unmet": [],
+    "remaining_inventory": [
+      {
+        "inventory_id": "INV-0001",
+        "quantity_available": 25
+      }
+    ],
+    "generated_at": "2026-12-18T09:30:00Z"
+  },
+  "message": "Success"
+}
