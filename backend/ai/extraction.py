@@ -122,7 +122,7 @@ def extract(description: str, language: str, image_keys: list[str] | None, user_
         raise Forbidden("Evidence images must belong to the caller")
 
     if os.getenv("AI_MODE", "bedrock") == "mock":
-        return validate(mock_extraction(), "ai.extraction.schema.json"), "BEDROCK"
+        return validate(mock_extraction(), "ai.extraction.schema.json"), "MOCK"
 
     skipped = False
     try:

@@ -166,7 +166,7 @@ def test_mock_mode_returns_fixed_independent_payloads_without_aws(aws, monkeypat
     expected = mock_extraction()
     first, source = extract(DESCRIPTION, "en", [f"evidence/{USER}/proof.png"], USER)
     assert first == expected
-    assert source == "BEDROCK"
+    assert source == "MOCK"
     first["items"].clear()
-    assert extract(DESCRIPTION, "en", [], USER) == (expected, "BEDROCK")
+    assert extract(DESCRIPTION, "en", [], USER) == (expected, "MOCK")
     factory.assert_not_called()
