@@ -183,9 +183,11 @@ export default function Allocation() {
         (i) => i.resource_type === line.resource_type,
       )
       const inv = inventory.find((s) => s.inventory_id === line.inventory_id)
-      const requestedQty = item
+      const remainingQty = item
         ? item.quantity_requested - (item.quantity_allocated || 0)
         : line.quantity
+      // The API rejects allocated > requested, so never send a smaller requested value
+      const requestedQty = Math.max(remainingQty, line.quantity)
 
       const res = await api.ai.explain({
         request_id: line.request_id,

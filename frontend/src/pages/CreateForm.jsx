@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   CheckCircle2,
   Layers,
@@ -11,7 +11,8 @@ import {
 } from 'lucide-react'
 import { api } from '../services'
 import { uploadImage, checkImage } from '../services/upload'
-import { RESOURCE_TYPE, SEVERITY } from '../constants/enums'
+import { LocationPicker } from '../maps'
+import { RESOURCE_TYPE, SEVERITY, VULNERABLE_GROUP } from '../constants/enums'
 import { Button, Card, ErrorAlert } from '../components'
 
 const DEPOTS = [
@@ -44,6 +45,14 @@ const TYPES = [
   },
 ]
 
+const GROUP_LABELS = {
+  [VULNERABLE_GROUP.CHILDREN]: 'Children',
+  [VULNERABLE_GROUP.ELDERLY]: 'Elderly',
+  [VULNERABLE_GROUP.PREGNANT]: 'Pregnant',
+  [VULNERABLE_GROUP.DISABLED]: 'Disabled',
+  [VULNERABLE_GROUP.HOMELESS]: 'Homeless',
+}
+
 const field =
   'mt-1.5 w-full rounded-xl border border-wl-border-strong bg-white px-3.5 py-2.5 text-sm text-wl-text transition-colors focus:border-wl-navy focus:outline-none'
 
@@ -69,6 +78,30 @@ export default function CreateForm({ role, onDone }) {
   const [aiExtraction, setAiExtraction] = useState(null)
   const [aiSource, setAiSource] = useState('')
   const [evidence, setEvidence] = useState([])
+  const [vulnerableGroups, setVulnerableGroups] = useState([])
+  // Where help is needed: {lat, lng} picked on the map, null until chosen
+  const [location, setLocation] = useState(null)
+  // File -> s3 key, so a photo is uploaded once and reused for both AI extraction and submit
+  const uploadedKeys = useRef(new Map())
+
+  async function ensureEvidenceKeys() {
+    const keys = []
+    for (const file of evidence) {
+      if (!uploadedKeys.current.has(file)) {
+        uploadedKeys.current.set(file, await uploadImage(file, 'REQUEST_EVIDENCE'))
+      }
+      keys.push(uploadedKeys.current.get(file))
+    }
+    return keys
+  }
+
+  function toggleGroup(group) {
+    setVulnerableGroups((previous) =>
+      previous.includes(group)
+        ? previous.filter((g) => g !== group)
+        : [...previous, group],
+    )
+  }
 
   function updateQuantity(type, rawValue) {
     if (rawValue === '') {
@@ -98,10 +131,13 @@ export default function CreateForm({ role, onDone }) {
     setAiBusy(true)
 
     try {
+      // Photos are uploaded first so the AI can read them as well as the text
+      const image_keys = await ensureEvidenceKeys()
+
       const result = await api.ai.extract({
         description,
         language: 'en',
-        image_keys: [],
+        image_keys,
       })
 
       const extraction = result?.extraction
@@ -135,6 +171,12 @@ export default function CreateForm({ role, onDone }) {
       })
 
       setQuantities(extractedQuantities)
+
+      // Pre-fill suggested groups, keeping anything the person already chose
+      const suggested = (extraction.vulnerable_groups || []).filter(
+        (g) => g in GROUP_LABELS,
+      )
+      setVulnerableGroups((previous) => [...new Set([...previous, ...suggested])])
     } catch (err) {
       setError(
         err.message ||
@@ -165,6 +207,11 @@ export default function CreateForm({ role, onDone }) {
       return
     }
 
+    if (isRequest && !location) {
+      setError('Mark the location on the map, or use "Use my location".')
+      return
+    }
+
     setError('')
     setSuccess('')
     setBusy(true)
@@ -177,6 +224,7 @@ export default function CreateForm({ role, onDone }) {
               ...aiExtraction,
               beneficiaries: Number(beneficiaries),
               severity,
+              vulnerable_groups: vulnerableGroups,
               items: items.map((item) => ({
                 resource_type: item.resource_type,
                 quantity: item.quantity_requested,
@@ -184,9 +232,7 @@ export default function CreateForm({ role, onDone }) {
             }
           : null
 
-        const image_keys = await Promise.all(
-          evidence.map((f) => uploadImage(f, 'REQUEST_EVIDENCE')),
-        )
+        const image_keys = await ensureEvidenceKeys()
 
         await api.requests.create({
           description: values.description,
@@ -194,12 +240,12 @@ export default function CreateForm({ role, onDone }) {
           beneficiaries: Number(beneficiaries),
           severity,
           location: {
-            lat: 28.6139,
-            lng: 77.209,
+            lat: location.lat,
+            lng: location.lng,
             address: values.address,
             area_label: values.address,
           },
-          vulnerable_groups: aiExtraction?.vulnerable_groups || [],
+          vulnerable_groups: vulnerableGroups,
           image_keys,
           ai_extraction: reviewedExtraction,
           items,
@@ -212,6 +258,9 @@ export default function CreateForm({ role, onDone }) {
         setAiExtraction(null)
         setAiSource('')
         setEvidence([])
+        setVulnerableGroups([])
+        setLocation(null)
+        uploadedKeys.current = new Map()
       } else {
         await api.donations.create({
           depot_id: depotId,
@@ -359,6 +408,49 @@ export default function CreateForm({ role, onDone }) {
                 </select>
               </label>
             </div>
+
+            <div>
+              <p className="mb-2 font-medium text-wl-navy">Pin the location</p>
+              <LocationPicker
+                value={location}
+                onChange={(coords) => {
+                  setLocation(coords)
+                  setError('')
+                }}
+                height="280px"
+                disabled={busy}
+              />
+            </div>
+
+            <fieldset>
+              <legend className="font-medium text-wl-navy">
+                Vulnerable groups{' '}
+                <span className="font-normal text-wl-text-subtle">
+                  (optional)
+                </span>
+              </legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {Object.entries(GROUP_LABELS).map(([group, label]) => {
+                  const selected = vulnerableGroups.includes(group)
+                  return (
+                    <button
+                      key={group}
+                      type="button"
+                      onClick={() => toggleGroup(group)}
+                      aria-pressed={selected}
+                      className={[
+                        'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
+                        selected
+                          ? 'border-wl-orange bg-wl-orange-soft/60 text-wl-navy'
+                          : 'border-wl-border bg-white text-wl-text-muted hover:border-wl-border-strong hover:bg-wl-bg-subtle/50',
+                      ].join(' ')}
+                    >
+                      {label}
+                    </button>
+                  )
+                })}
+              </div>
+            </fieldset>
           </div>
         ) : (
           <div>

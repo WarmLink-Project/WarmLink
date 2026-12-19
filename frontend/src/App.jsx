@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ROLE } from './constants/enums'
 import AppLayout from './layouts/AppLayout'
+import { LoadingState } from './components'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
@@ -20,7 +21,16 @@ import Analytics from './pages/ngo/Analytics'
 import MapView from './pages/MapView'
 
 function Screens() {
-  const { user } = useAuth()
+  const { user, checking } = useAuth()
+
+  // Wait for the saved session to be checked so protected pages never flash for an expired login
+  if (checking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <LoadingState label="Checking your session..." />
+      </div>
+    )
+  }
 
   if (!user) {
     return (

@@ -38,7 +38,7 @@ Mock data lives in memory and resets when the page is refreshed. The login sessi
 
 ## What each role can do
 
-- **Requester:** create a relief request, optionally with AI extraction (reviewed and editable before submit) and up to 3 evidence photos; track status.
+- **Requester:** create a relief request. Pin the location on a map (tap the map, drag the pin, or "Use my location"; required). Optionally use AI extraction (evidence photos are sent to it; people, severity, quantities and vulnerable groups stay editable before submit) and attach up to 3 photos; track status.
 - **Donor:** add a donation to a depot; view stock.
 - **NGO:** approve or reject requests, view inventory, simulate and commit allocations, assign deliveries to volunteers, view analytics charts and the relief map.
 - **Volunteer:** see assigned deliveries with a pickup-to-drop map, move each delivery through its steps, upload a proof photo to finish; view the relief map.
@@ -69,10 +69,13 @@ The mock follows `contracts/` and the architecture document: same method names, 
 
 ## Status of real-mode integration
 
-- Checked against the P2 backend: login, requests, verification, donations.
-- Not yet checked against a running backend: `/ai/*`, `/allocations/simulate`, `/deliveries*`, `/analytics/*`, `/map/markers`, and photo upload to S3. Until those are live, use mock mode.
-- The request form sends a fixed Delhi map point; a location picker is not built.
+Checked against the integration backend (`feature/aws-backend`, run locally with `infrastructure/local_server.py`, `AI_MODE=mock`): login and session check (`/auth/me`, also on first page load), photo presign, AI extract and explain (`/ai/explain-allocation`), requests with the picked latitude/longitude, verification, donations, inventory, allocation simulate (GREEDY, MILP, HYBRID; `solver_mode` is required) and commit, deliveries (assign, each status step, proof), analytics, map markers and audit, for all four roles.
+
+- Not checked against real AWS: S3 photo upload, Bedrock AI, and the deployed API.
+- Map tiles come from OpenStreetMap, so the map needs internet access.
 - Delivery maps draw a straight line between pickup and drop, not a road route.
+
+To run in real mode locally: start the backend (`JWT_SECRET`, `DEMO_ACCESS_CODE`, `AI_MODE=mock`, then `python infrastructure/local_server.py`), set `VITE_API_MODE=real` and `VITE_API_BASE_URL=http://localhost:8000` in `.env`, and open the app at `http://localhost:5173` (the backend allows that origin).
 
 ## Before a pull request
 

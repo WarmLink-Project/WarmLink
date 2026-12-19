@@ -93,7 +93,7 @@ export const mockApi = {
     get: call(['REQUESTER', 'NGO'], (user, id) => {
       const r = find(db.requests, 'request_id', id)
       if (user.role === 'REQUESTER' && r.requester_id !== user.user_id) fail(403, 'FORBIDDEN', 'Not your request')
-      return { ...r, image_urls: [] }
+      return { ...r, image_urls: (r.image_keys || []).map((k) => `https://picsum.photos/seed/${encodeURIComponent(k)}/480/320`) }
     }),
     verify: call(['NGO'], (user, id, body) => {
       const r = find(db.requests, 'request_id', id)
