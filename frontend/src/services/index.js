@@ -12,7 +12,7 @@ const create = (url, body) => client.post(url, body, { headers: { 'Idempotency-K
 const realApi = {
   auth: authService,
   uploads: { presign: (b) => post('/uploads/presign', b) },
-  ai: { extract: (b) => post('/ai/extract', b), explain: (b) => post('/ai/explain', b) },
+  ai: { extract: (b) => post('/ai/extract', b), explain: (b) => post('/ai/explain-allocation', b) },
   requests: {
     create: (b) => create('/requests', b), list: (q) => get('/requests', q), get: (id) => get(`/requests/${id}`),
     verify: (id, b) => client.patch(`/requests/${id}/verification`, b),
@@ -23,7 +23,7 @@ const realApi = {
     simulate: (b) => post('/allocations/simulate', b), commit: (b) => create('/allocations/commit', b),
     list: () => get('/allocations'), get: (id) => get(`/allocations/${id}`),
   },
-  // Not in the backend yet (Person 4): confirm these paths against the spec.
+  // Deployed (Person 4 handlers, wired by Person 2): deliveries, analytics, map.
   deliveries: {
     create: (b) => create('/deliveries', b), list: () => get('/deliveries'), get: (id) => get(`/deliveries/${id}`),
     updateStatus: (id, b) => client.patch(`/deliveries/${id}/status`, b),
