@@ -307,7 +307,7 @@ JWT claims: `sub` (user_id), `role`, `iat`, `exp`. Algorithm HS256.
 
 **POST /ai/extract** · REQUESTER, NGO
 - Request: `{ "description": "string", "language": "en", "image_keys": ["evidence/USR-1001/abc.jpg"] }`
-- Response `data`: `{ "extraction": AiExtraction, "source": "BEDROCK" }` where `source` is `BEDROCK` or `FALLBACK`.
+- Response `data`: `{ "extraction": AiExtraction, "source": "BEDROCK" }` where `source` is `BEDROCK`, `FALLBACK`, or `MOCK` (only when `AI_MODE=mock`).
 - `AiExtraction`: `{ "beneficiaries": 12, "items": [ { "resource_type": "BLANKETS", "quantity": 15 } ], "vulnerable_groups": ["CHILDREN"], "severity": "HIGH", "confidence": 0.82, "requires_human_verification": false, "summary": "string" }`
 - Validation: `description` 10–2000 chars; `language` is a 2-letter code; 0–3 `image_keys`, each under the caller's own `evidence/{user_id}/` prefix.
 - Fallback output: `beneficiaries: null`, `items: []`, `severity: "MEDIUM"`, `confidence: 0`, `requires_human_verification: true`. The requester fills the form manually.
@@ -641,10 +641,10 @@ AI never approves or rejects a request, never changes a quantity, never reads or
 
 ### 10.6 Mock mode
 
-`AI_MODE=mock` makes `/ai/extract` return this fixed payload with `source: "BEDROCK"` and no network call. The frontend mock API returns the same object.
+`AI_MODE=mock` makes `/ai/extract` return this fixed payload with `source: "MOCK"` and no network call. The frontend mock API returns the same object.
 
 ```json
-{"extraction":{"beneficiaries":12,"items":[{"resource_type":"BLANKETS","quantity":15},{"resource_type":"FOOD","quantity":24}],"vulnerable_groups":["CHILDREN"],"severity":"HIGH","confidence":0.86,"requires_human_verification":false,"summary":"12 people including children without blankets or food."},"source":"BEDROCK"}
+{"extraction":{"beneficiaries":12,"items":[{"resource_type":"BLANKETS","quantity":15},{"resource_type":"FOOD","quantity":24}],"vulnerable_groups":["CHILDREN"],"severity":"HIGH","confidence":0.86,"requires_human_verification":false,"summary":"12 people including children without blankets or food."},"source":"MOCK"}
 ```
 
 ## 11. Mock development strategy

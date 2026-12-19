@@ -58,7 +58,7 @@ def test_mock_extraction_for_allowed_roles(services, monkeypatch, user_id):
     assert status == 200
     assert response == {
         "success": True, "message": "Success",
-        "data": {"source": "BEDROCK", "extraction": mock_extraction()},
+        "data": {"source": "MOCK", "extraction": mock_extraction()},
     }
     client.converse.assert_not_called()
     audit_store.transact.assert_not_called()

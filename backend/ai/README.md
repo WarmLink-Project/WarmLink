@@ -4,7 +4,7 @@ The Lambda entry point is `ai.handler.handler`. Both routes require a demo JWT i
 
 | Route | Roles | Request | Response data |
 | --- | --- | --- | --- |
-| `POST /api/v1/ai/extract` | REQUESTER, NGO | `description`, two-letter `language`, optional `image_keys` | `extraction` and `source` (`BEDROCK` or `FALLBACK`) |
+| `POST /api/v1/ai/extract` | REQUESTER, NGO | `description`, two-letter `language`, optional `image_keys` | `extraction` and `source` (`BEDROCK`, `FALLBACK`, or `MOCK` when `AI_MODE=mock`) |
 | `POST /api/v1/ai/explain-allocation` | NGO | Request ID, resource, priority score, requested, allocated and available quantities, and solver | `explanation` and `source` (`BEDROCK` or `TEMPLATE`) |
 
 Both routes use the shared API envelope. Model failures return HTTP 200 with the fallback source. Live extraction records one run or fallback event. Live explanation records one event only for a fallback. Mock mode skips AWS and audit writes.

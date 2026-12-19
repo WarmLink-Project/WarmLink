@@ -27,7 +27,7 @@ def test_full_workflow(monkeypatch):
     seed_inventory(blankets=10)
 
     status, body = send(ai, "POST", "/ai/extract", {"description": "12 people without blankets", "language": "en"}, "USR-1001")
-    assert status == 200 and body["data"]["source"] == "BEDROCK"
+    assert status == 200 and body["data"]["source"] == "MOCK"
 
     rid = new_request(items=[{"resource_type": "BLANKETS", "quantity_requested": 15}])[1]["data"]["request_id"]
     assert send(simulate, "POST", "/allocations/simulate", {"solver_mode": "GREEDY"})[1]["data"]["allocations"] == []

@@ -268,7 +268,7 @@ def e2e_03(ctx: Ctx):
     data = expect(ctx.call("REQUESTER", "POST", "/ai/extract", body={
         "description": "Family of five on a rooftop with two small children and no blankets", "language": "en", "image_keys": [key]}),
         200, "POST /ai/extract")
-    need(data.get("source") in ("BEDROCK", "FALLBACK"), f"source must be BEDROCK or FALLBACK, got {data.get('source')}")
+    need(data.get("source") in ("BEDROCK", "FALLBACK", "MOCK"), f"source must be BEDROCK, FALLBACK or MOCK, got {data.get('source')}")
     ex = data.get("extraction") or {}
     need(ex.get("beneficiaries") is None or isinstance(ex["beneficiaries"], int), "extraction.beneficiaries must be an integer or null")
     need(isinstance(ex.get("items"), list), "extraction.items must be a list")
