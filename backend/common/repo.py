@@ -1,6 +1,6 @@
 """Data access for all owners. Returns plain dicts with int/float numbers.
 
-Only P2 edits this file. Ask for new functions with the exact signature you need.
+Only Backend edits this file. Ask for new functions with the exact signature you need.
 """
 from common import audit
 from common.enums import AuditAction, DeliveryStatus, RequestStatus

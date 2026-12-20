@@ -1,4 +1,4 @@
-"""In-memory stand-ins for Person 2's repo, auth and responses (see operations/deps.py).
+"""In-memory stand-ins for Backend's repo, auth and responses (see operations/deps.py).
 
 They follow the behaviour in architecture sections 7.1, 7.9 and D1/D5/D6 so handler tests mean something.
 """

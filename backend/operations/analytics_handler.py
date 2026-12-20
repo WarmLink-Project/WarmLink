@@ -1,4 +1,4 @@
-"""Analytics endpoints (architecture section 7.10). Owner: P4.
+"""Analytics endpoints (architecture section 7.10). Owner: Maps-Ops.
 
 GET /api/v1/analytics/summary    NGO, DONOR
 GET /api/v1/analytics/resources  NGO, DONOR

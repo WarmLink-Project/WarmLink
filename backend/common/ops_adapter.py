@@ -1,4 +1,4 @@
-"""Connects operations/ (P4) to common/ (P2). Called from operations.deps.default_deps()."""
+"""Connects operations/ (Maps-Ops) to common/ (Backend). Called from operations.deps.default_deps()."""
 import time
 
 from common import audit, auth, repo, storage

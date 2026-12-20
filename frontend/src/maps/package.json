@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "P4 standalone harness for frontend/src/maps (demo page + tests). P1's real app has its own package.json.",
+  "description": "Maps-Ops standalone harness for frontend/src/maps (demo page + tests). Frontend's real app has its own package.json.",
   "scripts": {
     "dev": "vite --open /demo/index.html",
     "test": "vitest run"

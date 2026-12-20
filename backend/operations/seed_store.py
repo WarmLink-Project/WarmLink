@@ -1,4 +1,4 @@
-"""Writers for the demo dataset. Owner: P4.
+"""Writers for the demo dataset. Owner: Maps-Ops.
 
 `seed(dataset, store, reset)` is the whole seeding algorithm; stores only implement four operations:
     put_if_absent(table, item) -> bool     (True if written, False if it already existed)
@@ -18,8 +18,8 @@ from typing import Callable, Mapping, Optional
 
 from operations.demo_data import TABLES, Dataset
 
-# Partition key per logical table (section 6.4). Counters use `name`; the value attribute is P2's choice:
-# ASSUMPTION: `value`. Confirm with P2 and change COUNTER_VALUE_ATTR if different.
+# Partition key per logical table (section 6.4). Counters use `name`; the value attribute is Backend's choice:
+# ASSUMPTION: `value`. Confirm with Backend and change COUNTER_VALUE_ATTR if different.
 KEY_ATTR = {
     "requests": "request_id", "donations": "donation_id", "inventory": "inventory_id", "allocations": "allocation_id",
     "deliveries": "delivery_id", "audit": "audit_id", "idempotency": "idem_key", "counters": "name",

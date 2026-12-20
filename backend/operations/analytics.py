@@ -1,6 +1,6 @@
-"""Pure analytics calculations (architecture D9, section 7.10). Owner: P4.
+"""Pure analytics calculations (architecture D9, section 7.10). Owner: Maps-Ops.
 
-Inputs are plain lists of entities as returned by P2's repo; nothing here touches AWS.
+Inputs are plain lists of entities as returned by Backend's repo; nothing here touches AWS.
 Conventions (section 7.10 leaves these open, so they are fixed here and documented in the README):
   * requests.total, by_status and by_severity count ALL requests, including rejected ones.
   * beneficiaries_total and the requested/allocated/delivered totals use NON-REJECTED requests,

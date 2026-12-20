@@ -1,4 +1,4 @@
-"""Map marker endpoint (architecture section 7.10). Owner: P4.
+"""Map marker endpoint (architecture section 7.10). Owner: Maps-Ops.
 
 GET /api/v1/map/markers   NGO, VOLUNTEER, REQUESTER, DONOR
 Query: kind (REQUEST|DEPOT|DELIVERY), severity, status. Each is optional and single-valued.

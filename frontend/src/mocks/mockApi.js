@@ -124,7 +124,7 @@ export const mockApi = {
     get: call(['NGO', 'DONOR'], (_, id) => find(db.inventory, 'inventory_id', id)),
   },
   allocations: {
-    // Simple greedy stand-in for Person 3's engine.
+    // Simple greedy stand-in for AI-Allocation's engine.
     simulate: call(['NGO'], (_, body = {}) => {
       const left = Object.fromEntries(db.inventory.map((s) => [s.inventory_id, s.quantity_available]))
       const ranked = db.requests.filter((r) => open(r) && (!body.request_ids || body.request_ids.includes(r.request_id))).sort((a, b) => SCORE[b.severity] - SCORE[a.severity])

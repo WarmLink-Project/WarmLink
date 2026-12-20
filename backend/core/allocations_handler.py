@@ -1,4 +1,4 @@
-"""Allocation commit and reads (section 7.8). Simulation belongs to P3 and writes nothing."""
+"""Allocation commit and reads (section 7.8). Simulation belongs to AI-Allocation and writes nothing."""
 from common import audit, idempotency, repo
 from common.auth import require_roles
 from common.enums import (AllocationStatus, AuditAction, RequestStatus, ResourceType, Role,
@@ -32,7 +32,7 @@ SCHEMA = {
 
 
 def _engine_errors(lines, requests, inventory) -> list:
-    """P3's validator, once delivered. The checks in _plan apply either way."""
+    """AI-Allocation's validator, once delivered. The checks in _plan apply either way."""
     try:
         from allocation.validator import validate_lines
     except ModuleNotFoundError as exc:

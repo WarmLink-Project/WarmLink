@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seed the WarmLink demo dataset (architecture section 11.4). Owner: P4 (P2 reviews table shapes).
+"""Seed the WarmLink demo dataset (architecture section 11.4). Owner: Maps-Ops (Backend reviews table shapes).
 
 Examples
   python scripts/seed_demo_data.py --dry-run                      # build and check, write nothing

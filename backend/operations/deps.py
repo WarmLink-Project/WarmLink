@@ -1,9 +1,9 @@
-"""The ONLY place where operations/ touches Person 2's code.
+"""The ONLY place where operations/ touches Backend's code.
 
 Handlers receive a `Deps` bundle of plain callables. Tests pass in-memory fakes
-(operations/tests/fakes.py); production uses `default_deps()`, which adapts P2's
-`common/` modules. The exact signatures below are what P4 asks P2 for; see
-operations/P2_INTERFACE_REQUESTS.md. If P2's real names differ, change `default_deps()` only.
+(operations/tests/fakes.py); production uses `default_deps()`, which adapts Backend's
+`common/` modules. The exact signatures below are what Maps-Ops asks Backend for; see
+operations/BACKEND_INTERFACE_REQUESTS.md. If Backend's real names differ, change `default_deps()` only.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ class RepoStaleVersion(Exception):
 
 @dataclass
 class Deps:
-    # --- identity and responses (P2: common.auth, common.responses)
+    # --- identity and responses (Backend: common.auth, common.responses)
     get_caller: Callable[[dict], dict]
     """event -> {"user_id": str, "role": str}. Raises RuleError("UNAUTHENTICATED", ...) for bad/missing JWT."""
     ok: Callable[..., Any]
@@ -81,7 +81,7 @@ class Deps:
 
 
 def default_deps() -> Deps:
-    """Adapter over P2's common/ modules (wired by P2 at integration; code in common/ops_adapter.py)."""
+    """Adapter over Backend's common/ modules (wired by Backend at integration; code in common/ops_adapter.py)."""
     from common.ops_adapter import build_deps
 
     return build_deps(Deps, RepoConflict, RepoDuplicate, RepoStaleVersion)

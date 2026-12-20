@@ -1,7 +1,7 @@
-# maps (Person 4)
+# maps (Maps-Ops)
 
 Leaflet + OpenStreetMap components for WarmLink. Props only: nothing in here calls an API.
-P1 fetches data through `services/` and passes it in. P1 does not edit these files.
+Frontend fetches data through `services/` and passes it in. Frontend does not edit these files.
 
 ```jsx
 import { RequestsMap, DeliveryMap, ProofUpload } from "../maps";
@@ -20,7 +20,7 @@ Shows `GET /map/markers` data. Colour = severity, shape = kind (circle request, 
 | `filters` | `{kind?,severity?,status?}` of arrays | none | initial filter state |
 | `loading` | boolean | `false` | overlay spinner |
 | `error` | string or null | `null` | replaces the map with an alert |
-| `onSelect` | `(marker) => void` | none | fired on marker click; use it to open P1's detail panel |
+| `onSelect` | `(marker) => void` | none | fired on marker click; use it to open Frontend's detail panel |
 
 Markers whose `lat`/`lng` are missing or out of range are not drawn and are counted under the map
 ("N hidden (no coordinates)"). Coordinates are never guessed or geocoded.
@@ -33,7 +33,7 @@ Draws pickup depot to drop point as a straight dashed line (not a routed path).
 ### `<ProofUpload />`
 `onSubmit(file) => Promise<void>` (required), `disabled`, `submitLabel`.
 Validates type (JPEG/PNG/WebP) and size (<= 5 MB), previews the photo, shows upload progress and errors.
-P1's `onSubmit` does: presign (`DELIVERY_PROOF`) -> S3 POST -> `PATCH /deliveries/{id}/status` with `proof_key`.
+Frontend's `onSubmit` does: presign (`DELIVERY_PROOF`) -> S3 POST -> `PATCH /deliveries/{id}/status` with `proof_key`.
 
 ## Setup in the main app
 `leaflet`, `react-leaflet@^4` (React 18), `lucide-react`. Leaflet's CSS is imported inside `internal/BaseMap.jsx`.

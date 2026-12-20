@@ -52,7 +52,7 @@ These are binding. Each one closes a gap that would otherwise cause integration 
 | D6 | **Idempotency.** `POST /requests`, `/donations`, `/allocations/commit` and `/deliveries` require the header `Idempotency-Key` (UUID). A repeat with the same key and same user returns the original response and writes nothing. Stored in the `Idempotency` table with a 24-hour TTL. |
 | D7 | **Lambda layout.** Four Lambda functions (Core, Ai, Allocation, Operations), one per owner area, sharing `backend/common`. API Gateway has a hard 29-second limit, so Ai and Allocation Lambdas time out at 25 s and the MILP time limit is 5 s. |
 | D8 | **Authentication.** `POST /auth/demo-login` with `account_id` + `access_code` returns an HS256 JWT valid for 2 hours. The Lambda decorator `@require_roles(...)` in `backend/common/auth.py` verifies it. No API Gateway authorizer. |
-| D9 | **Analytics ownership.** Person 4 owns analytics and map computation (`backend/operations/analytics.py`). Person 2 owns the table definitions and the repository functions they read from. |
+| D9 | **Analytics ownership.** Maps-Ops owns analytics and map computation (`backend/operations/analytics.py`). Backend owns the table definitions and the repository functions they read from. |
 | D10 | **One enum source.** `contracts/enums.json` is the only definition. `scripts/gen_enums.py` generates `frontend/src/constants/enums.js` and `backend/common/enums.py`. Nobody edits generated files by hand. |
 | D11 | **Bedrock model** is read from the env var `BEDROCK_MODEL_ID`. Never hard-coded. The team picks the model in the console on Day 1 and shares the ID. |
 | D12 | **No pagination in the MVP.** List endpoints accept `limit` (default 50, max 100) and simple filters. Data volume is under 500 items. DynamoDB `Scan` is acceptable for demo scale. |
@@ -76,10 +76,10 @@ These are binding. Each one closes a gap that would otherwise cause integration 
 
 | Addition | Why | Owner |
 |---|---|---|
-| `PyJWT` | Signing and verifying the demo JWT. Lightweight, standard. | P2 |
-| `jsonschema` | Validate request bodies, AI output and engine input against `contracts/`. | P2 (shared) |
-| SSM Parameter Store (SecureString) | Holds the JWT secret and demo access code. Avoids secrets in GitHub or plain env vars. Part of AWS, no new service to learn. | P2 |
-| `scipy` (`scipy.optimize.milp`) in a Lambda layer | The optional MILP solver. If the import or solve fails, the engine falls back to greedy, so it can never block the demo. | P3 |
+| `PyJWT` | Signing and verifying the demo JWT. Lightweight, standard. | Backend |
+| `jsonschema` | Validate request bodies, AI output and engine input against `contracts/`. | Backend (shared) |
+| SSM Parameter Store (SecureString) | Holds the JWT secret and demo access code. Avoids secrets in GitHub or plain env vars. Part of AWS, no new service to learn. | Backend |
+| `scipy` (`scipy.optimize.milp`) in a Lambda layer | The optional MILP solver. If the import or solve fails, the engine falls back to greedy, so it can never block the demo. | AI-Allocation |
 | `pytest` | Unit tests for engine and handlers. | all |
 
 Bedrock is called with the `bedrock-runtime` Converse API through `boto3` (already in the Lambda runtime). No other AI libraries.
@@ -118,25 +118,25 @@ Rules the diagram implies:
 ```text
 warmlink/
 ├── .github/CODEOWNERS
-├── frontend/                      # P1 (maps/ is P4)
+├── frontend/                      # Frontend (maps/ is Maps-Ops)
 │   └── src/
-│       ├── components/            # P1 reusable UI
-│       ├── pages/                 # P1 role dashboards
-│       ├── layouts/               # P1
-│       ├── services/              # P1 api adapters: realApi.js, mockApi.js, index.js
-│       ├── context/               # P1 AuthContext
-│       ├── hooks/                 # P1
-│       ├── maps/                  # P4 Leaflet components
+│       ├── components/            # Frontend reusable UI
+│       ├── pages/                 # Frontend role dashboards
+│       ├── layouts/               # Frontend
+│       ├── services/              # Frontend api adapters: realApi.js, mockApi.js, index.js
+│       ├── context/               # Frontend AuthContext
+│       ├── hooks/                 # Frontend
+│       ├── maps/                  # Maps-Ops Leaflet components
 │       ├── constants/enums.js     # GENERATED
-│       └── mocks/                 # P1 loads contracts/examples/*.json
+│       └── mocks/                 # Frontend loads contracts/examples/*.json
 ├── backend/
-│   ├── common/                    # P2: auth, responses, errors, ids, repo, audit, validation, config, depots
+│   ├── common/                    # Backend: auth, responses, errors, ids, repo, audit, validation, config, depots
 │   │   └── enums.py               # GENERATED
-│   ├── core/                      # P2: auth, requests, donations, inventory, uploads, allocations, audit handlers
-│   ├── ai/                        # P3: handler, bedrock_client, prompts, extraction, explanation, mock_responses
-│   ├── allocation/                # P3: handler, engine, scoring, greedy, milp, validator, cli, sample/, tests/
-│   ├── operations/                # P4: deliveries, analytics, map handlers + analytics.py, delivery_rules.py
-│   ├── tests/                     # P2 API tests (pytest + moto optional)
+│   ├── core/                      # Backend: auth, requests, donations, inventory, uploads, allocations, audit handlers
+│   ├── ai/                        # AI-Allocation: handler, bedrock_client, prompts, extraction, explanation, mock_responses
+│   ├── allocation/                # AI-Allocation: handler, engine, scoring, greedy, milp, validator, cli, sample/, tests/
+│   ├── operations/                # Maps-Ops: deliveries, analytics, map handlers + analytics.py, delivery_rules.py
+│   ├── tests/                     # Backend API tests (pytest + moto optional)
 │   └── requirements.txt
 ├── contracts/                     # FROZEN, change process only
 │   ├── enums.json
@@ -148,12 +148,12 @@ warmlink/
 │   ├── ai.extraction.schema.json
 │   ├── delivery.schema.json
 │   └── examples/                  # one example JSON per endpoint, used by mocks and tests
-├── infrastructure/                # P2
+├── infrastructure/                # Backend
 │   ├── template.yaml
 │   └── state-machine.asl.json     # optional, Day 4 only
 ├── scripts/
-│   ├── seed_demo_data.py          # P4 writes data, P2 reviews table shapes
-│   └── gen_enums.py               # P2
+│   ├── seed_demo_data.py          # Maps-Ops writes data, Backend reviews table shapes
+│   └── gen_enums.py               # Backend
 ├── docs/
 │   ├── architecture.md            # this document
 │   ├── api.md, integration.md, deployment.md
@@ -170,7 +170,7 @@ warmlink/
 | Added `contracts/examples/` | Mocks, curl tests and unit tests all read the same example payloads. |
 | Renamed `allocation.input.json` and `allocation.output.json` to `*.schema.json` | They are schemas, same as the others. Examples live in `examples/`. |
 | `common.schema.json` also holds User and AuditEvent | Avoids two more files for two small entities. |
-| Added `backend/allocation/handler.py` | Keeps the engine pure while giving P3 a Lambda entry point for simulate. |
+| Added `backend/allocation/handler.py` | Keeps the engine pure while giving AI-Allocation a Lambda entry point for simulate. |
 | Added `backend/*/tests` and `backend/tests` | Each owner tests their own area. |
 | Added `frontend/src/constants` and `frontend/src/mocks` | Generated enums, and mock data for the mock API mode. |
 | Added `.github/CODEOWNERS` | Enforces file ownership on pull requests automatically. |
@@ -180,17 +180,17 @@ warmlink/
 
 | Area | Owner | Consumes | Key files |
 |---|---|---|---|
-| React app, login, role navigation, dashboards, forms, tables, charts, API adapters, mock API | **P1** | All endpoints via `services/` | `frontend/src/**` except `maps/` |
-| API Gateway, Lambda Core, DynamoDB tables, S3, auth, requests, donations, inventory, uploads, commit transaction, audit, SAM, secrets | **P2** | Engine (import), Bedrock none | `backend/common`, `backend/core`, `infrastructure/**` |
-| Bedrock extraction and explanation, JSON validation, scoring, greedy, MILP, hybrid, validator, engine tests, simulate handler | **P3** | `repo.py` read functions from P2 | `backend/ai`, `backend/allocation` |
-| Leaflet maps, deliveries API and status rules, volunteer workflow, proof, analytics and map endpoints, seed data, end-to-end tests, demo | **P4** | `repo.py` from P2, enums | `frontend/src/maps`, `backend/operations`, `scripts/seed_demo_data.py` |
+| React app, login, role navigation, dashboards, forms, tables, charts, API adapters, mock API | **Frontend** | All endpoints via `services/` | `frontend/src/**` except `maps/` |
+| API Gateway, Lambda Core, DynamoDB tables, S3, auth, requests, donations, inventory, uploads, commit transaction, audit, SAM, secrets | **Backend** | Engine (import), Bedrock none | `backend/common`, `backend/core`, `infrastructure/**` |
+| Bedrock extraction and explanation, JSON validation, scoring, greedy, MILP, hybrid, validator, engine tests, simulate handler | **AI-Allocation** | `repo.py` read functions from Backend | `backend/ai`, `backend/allocation` |
+| Leaflet maps, deliveries API and status rules, volunteer workflow, proof, analytics and map endpoints, seed data, end-to-end tests, demo | **Maps-Ops** | `repo.py` from Backend, enums | `frontend/src/maps`, `backend/operations`, `scripts/seed_demo_data.py` |
 
 Boundary rules that prevent overlap:
 
-1. **Only P2 edits `infrastructure/template.yaml` and `backend/common/repo.py` internals.** Others request a table, index or repo function by opening an issue with the exact signature they need.
-2. **P3 never imports `boto3` for DynamoDB.** The simulate handler calls `repo.list_approved_requests()` and `repo.list_inventory()` only.
-3. **P4 gives P1 map components, not pages.** P4 exports `<DeliveryMap />`, `<RequestsMap />` and `<ProofUpload />` from `frontend/src/maps`. P1 places them inside pages.
-4. **P1 does not call `fetch`/Axios outside `services/`.** Pages call `api.requests.list()` and similar.
+1. **Only Backend edits `infrastructure/template.yaml` and `backend/common/repo.py` internals.** Others request a table, index or repo function by opening an issue with the exact signature they need.
+2. **AI-Allocation never imports `boto3` for DynamoDB.** The simulate handler calls `repo.list_approved_requests()` and `repo.list_inventory()` only.
+3. **Maps-Ops gives Frontend map components, not pages.** Maps-Ops exports `<DeliveryMap />`, `<RequestsMap />` and `<ProofUpload />` from `frontend/src/maps`. Frontend places them inside pages.
+4. **Frontend does not call `fetch`/Axios outside `services/`.** Pages call `api.requests.list()` and similar.
 5. **Generated files are read-only for everyone.**
 
 ## 6. Common data models
@@ -236,7 +236,7 @@ All entities include `created_at`. Mutable ones also include `updated_at`.
 
 **AuditEvent** — `audit_id`, `actor_id`, `actor_role`, `action`, `entity_type`, `entity_id`, `details` (object), `created_at`.
 
-### 6.4 DynamoDB tables (owned by P2)
+### 6.4 DynamoDB tables (owned by Backend)
 
 | Table | Partition key | Indexes | Notes |
 |---|---|---|---|
@@ -279,7 +279,7 @@ Table names come from env vars (`REQUESTS_TABLE`, ...). Code never hard-codes th
 
 Bedrock failure is **not** an error. `/ai/*` returns 200 with `source: "FALLBACK"` or `"TEMPLATE"`.
 
-### 7.2 Authentication (owner: P2)
+### 7.2 Authentication (owner: Backend)
 
 **POST /auth/demo-login** · public
 - Request: `{ "account_id": "USR-3001", "access_code": "string" }`
@@ -293,7 +293,7 @@ Bedrock failure is **not** an error. `/ai/*` returns 200 with `source: "FALLBACK
 
 JWT claims: `sub` (user_id), `role`, `iat`, `exp`. Algorithm HS256.
 
-### 7.3 Uploads (owner: P2)
+### 7.3 Uploads (owner: Backend)
 
 **POST /uploads/presign** · REQUESTER (evidence), VOLUNTEER (proof)
 - Request: `{ "purpose": "REQUEST_EVIDENCE", "content_type": "image/jpeg", "file_name": "roof.jpg" }` (`purpose` is `REQUEST_EVIDENCE` or `DELIVERY_PROOF`)
@@ -303,7 +303,7 @@ JWT claims: `sub` (user_id), `role`, `iat`, `exp`. Algorithm HS256.
 - Errors: `VALIDATION_ERROR`, `FORBIDDEN`
 - Reading images: Request and Delivery responses include short-lived presigned GET URLs (`image_urls`, `proof_url`, 15 minutes). The bucket stays private.
 
-### 7.4 AI (owner: P3)
+### 7.4 AI (owner: AI-Allocation)
 
 **POST /ai/extract** · REQUESTER, NGO
 - Request: `{ "description": "string", "language": "en", "image_keys": ["evidence/USR-1001/abc.jpg"] }`
@@ -320,7 +320,7 @@ JWT claims: `sub` (user_id), `role`, `iat`, `exp`. Algorithm HS256.
 - Validation: quantities are integers ≥ 0 and `allocated_quantity <= requested_quantity`.
 - Errors: `VALIDATION_ERROR`
 
-### 7.5 Requests (owner: P2)
+### 7.5 Requests (owner: Backend)
 
 **POST /requests** · REQUESTER · needs `Idempotency-Key`
 - Request: `{ "description": "...", "language": "en", "location": { "lat": 28.6315, "lng": 77.2167, "address": "...", "area_label": "Connaught Place" }, "beneficiaries": 12, "vulnerable_groups": ["CHILDREN"], "severity": "HIGH", "items": [ { "resource_type": "BLANKETS", "quantity_requested": 15 } ], "image_keys": [], "ai_extraction": null }`
@@ -343,7 +343,7 @@ JWT claims: `sub` (user_id), `role`, `iat`, `exp`. Algorithm HS256.
 - Validation: `reason` 3–500 chars for `REJECT`; request must be `PENDING_VERIFICATION`.
 - Errors: `VALIDATION_ERROR`, `NOT_FOUND`, `INVALID_STATE`, `STALE_VERSION`
 
-### 7.6 Donations (owner: P2)
+### 7.6 Donations (owner: Backend)
 
 **POST /donations** · DONOR · needs `Idempotency-Key`
 - Request: `{ "depot_id": "DEP-0001", "items": [ { "resource_type": "BLANKETS", "quantity": 50 } ], "note": "" }`
@@ -354,7 +354,7 @@ JWT claims: `sub` (user_id), `role`, `iat`, `exp`. Algorithm HS256.
 **GET /donations** · DONOR (own), NGO (all)
 - Response `data`: `{ "items": [Donation], "count": n }`
 
-### 7.7 Inventory (owner: P2)
+### 7.7 Inventory (owner: Backend)
 
 **GET /inventory** · NGO, DONOR
 - Response `data`: `{ "items": [Inventory], "totals": { "BLANKETS": 120, "WINTER_CLOTHES": 80, "FOOD": 200 }, "count": 9 }`
@@ -362,7 +362,7 @@ JWT claims: `sub` (user_id), `role`, `iat`, `exp`. Algorithm HS256.
 **GET /inventory/{id}** · NGO, DONOR
 - Response `data`: Inventory. Errors: `NOT_FOUND`.
 
-### 7.8 Allocation (simulate: P3 · commit and reads: P2)
+### 7.8 Allocation (simulate: AI-Allocation · commit and reads: Backend)
 
 **POST /allocations/simulate** · NGO · **never writes to any table**
 - Request: `{ "solver_mode": "HYBRID", "request_ids": ["REQ-0001"] }` (`request_ids` optional; default is every request in `APPROVED` or `PARTIALLY_FULFILLED`)
@@ -385,7 +385,7 @@ JWT claims: `sub` (user_id), `role`, `iat`, `exp`. Algorithm HS256.
 **GET /allocations/{id}** · NGO
 - Response `data`: Allocation. Errors: `NOT_FOUND`.
 
-### 7.9 Deliveries (owner: P4; table and transaction helpers: P2)
+### 7.9 Deliveries (owner: Maps-Ops; table and transaction helpers: Backend)
 
 **POST /deliveries** · NGO · needs `Idempotency-Key`
 - Request: `{ "allocation_id": "ALC-0001", "request_id": "REQ-0001", "depot_id": "DEP-0001", "volunteer_id": "USR-4001", "notes": "" }`
@@ -405,24 +405,24 @@ JWT claims: `sub` (user_id), `role`, `iat`, `exp`. Algorithm HS256.
 - Request: `{ "status": "DELIVERED", "proof_key": "proof/USR-4001/abc.jpg", "notes": "Handed to family" }`
 - Response `data`: updated Delivery.
 - Validation: `status` must be the next value in the sequence; `proof_key` is required for `DELIVERED` and must sit under the caller's `proof/{user_id}/` prefix; write is conditional on the current status.
-- On `DELIVERED`, P4 calls P2's `repo.record_delivery_tx(...)`, which in one transaction updates the delivery, adds to `quantity_delivered` on the request items (versioned), and sets the request to `FULFILLED` when every item has `quantity_delivered == quantity_requested`.
+- On `DELIVERED`, Maps-Ops calls Backend's `repo.record_delivery_tx(...)`, which in one transaction updates the delivery, adds to `quantity_delivered` on the request items (versioned), and sets the request to `FULFILLED` when every item has `quantity_delivered == quantity_requested`.
 - Errors: `VALIDATION_ERROR`, `NOT_FOUND`, `FORBIDDEN`, `INVALID_TRANSITION`, `STALE_VERSION`
 
 ### 7.10 Analytics, map and audit
 
-**GET /analytics/summary** · NGO, DONOR · owner P4
+**GET /analytics/summary** · NGO, DONOR · owner Maps-Ops
 - Response `data`: `{ "requests": { "total": 8, "by_status": { "APPROVED": 2 }, "by_severity": { "HIGH": 3 } }, "beneficiaries_total": 96, "deliveries": { "total": 4, "by_status": { "DELIVERED": 1 } }, "fulfillment_rate": 0.42, "inventory_totals": { "BLANKETS": 120 } }`
 - `fulfillment_rate` = total `quantity_delivered` ÷ total `quantity_requested` over non-rejected requests (0 if none).
 
-**GET /analytics/resources** · NGO, DONOR · owner P4
+**GET /analytics/resources** · NGO, DONOR · owner Maps-Ops
 - Response `data`: `{ "resources": [ { "resource_type": "BLANKETS", "requested": 90, "allocated": 60, "delivered": 30, "available": 120, "donated": 200 } ] }` (one row per `RESOURCE_TYPE`).
 
-**GET /map/markers** · NGO, VOLUNTEER, REQUESTER, DONOR · owner P4
+**GET /map/markers** · NGO, VOLUNTEER, REQUESTER, DONOR · owner Maps-Ops
 - Query: `kind` (`REQUEST`, `DEPOT`, `DELIVERY`), `severity`, `status`
 - Response `data`: `{ "markers": [ { "marker_id": "REQ-0001", "kind": "REQUEST", "lat": 28.6315, "lng": 77.2167, "label": "12 people, HIGH", "severity": "HIGH", "status": "APPROVED", "ref_id": "REQ-0001" } ] }`
 - Role filtering: NGO sees all; REQUESTER sees own requests and depots; VOLUNTEER sees own deliveries and depots; DONOR sees depots only.
 
-**GET /audit** · NGO · owner P2
+**GET /audit** · NGO · owner Backend
 - Query: `entity_id`, `action`, `limit`
 - Response `data`: `{ "items": [AuditEvent], "count": n }`, newest first.
 
@@ -430,10 +430,10 @@ JWT claims: `sub` (user_id), `role`, `iat`, `exp`. Algorithm HS256.
 
 | Owner | Endpoints |
 |---|---|
-| P2 | `/auth/*`, `/uploads/presign`, `/requests*`, `/donations*`, `/inventory*`, `/allocations/commit`, `GET /allocations*`, `/audit` |
-| P3 | `/ai/*`, `/allocations/simulate` |
-| P4 | `/deliveries*`, `/analytics/*`, `/map/markers` |
-| P1 | Consumes all; owns none |
+| Backend | `/auth/*`, `/uploads/presign`, `/requests*`, `/donations*`, `/inventory*`, `/allocations/commit`, `GET /allocations*`, `/audit` |
+| AI-Allocation | `/ai/*`, `/allocations/simulate` |
+| Maps-Ops | `/deliveries*`, `/analytics/*`, `/map/markers` |
+| Frontend | Consumes all; owns none |
 
 ## 8. JSON schemas and example payloads
 
@@ -533,7 +533,7 @@ Delivery:
  "created_at":"2026-12-18T11:00:00Z","updated_at":"2026-12-18T11:00:00Z"}
 ```
 
-`request.schema.json`, `donation.schema.json` and `delivery.schema.json` define the create-body and entity shapes using the field lists in §6.3 with `additionalProperties: false`. P2 writes them Day 1 morning from this document and every other schema or example must validate against them.
+`request.schema.json`, `donation.schema.json` and `delivery.schema.json` define the create-body and entity shapes using the field lists in §6.3 with `additionalProperties: false`. Backend writes them Day 1 morning from this document and every other schema or example must validate against them.
 
 ## 9. Allocation engine interface
 
@@ -557,18 +557,18 @@ from allocation.validator import validate_lines
 errors: list[str] = validate_lines(lines, requests, inventory)   # empty list means valid
 ```
 
-`lines` are commit lines, `requests` use `quantity_remaining`, `inventory` uses `quantity_available`. It checks the rules in §9.5. P2 calls it before opening the DynamoDB transaction; the transaction conditions stay the final guard.
+`lines` are commit lines, `requests` use `quantity_remaining`, `inventory` uses `quantity_available`. It checks the rules in §9.5. Backend calls it before opening the DynamoDB transaction; the transaction conditions stay the final guard.
 
 ### 9.2 Who calls what
 
 | Step | Caller | Calls |
 |---|---|---|
-| Simulate handler (`backend/allocation/handler.py`, P3) | API Gateway | `repo.list_requests_by_status([...])`, `repo.list_inventory()` from P2 |
-| Adapter `build_engine_input(requests, inventory)` (P3) | simulate handler | pure dict mapping, computes `quantity_remaining` |
+| Simulate handler (`backend/allocation/handler.py`, AI-Allocation) | API Gateway | `repo.list_requests_by_status([...])`, `repo.list_inventory()` from Backend |
+| Adapter `build_engine_input(requests, inventory)` (AI-Allocation) | simulate handler | pure dict mapping, computes `quantity_remaining` |
 | `run_allocation(payload)` | simulate handler | nothing external |
-| Commit handler (`backend/core/allocations_handler.py`, P2) | API Gateway | `validate_lines(...)`, then `repo.commit_allocation_tx(...)` |
+| Commit handler (`backend/core/allocations_handler.py`, Backend) | API Gateway | `validate_lines(...)`, then `repo.commit_allocation_tx(...)` |
 
-P2 must provide `list_requests_by_status`, `list_inventory`, `get_request`, `commit_allocation_tx` and `record_delivery_tx` in `backend/common/repo.py` by end of Day 1, even if they are first backed by in-memory fakes. P3 and P4 develop against those signatures.
+Backend must provide `list_requests_by_status`, `list_inventory`, `get_request`, `commit_allocation_tx` and `record_delivery_tx` in `backend/common/repo.py` by end of Day 1, even if they are first backed by in-memory fakes. AI-Allocation and Maps-Ops develop against those signatures.
 
 ### 9.3 Priority score
 
@@ -604,13 +604,13 @@ The engine returns `request_scores` with all five components and `rank`. Plain-l
 
 ## 10. Bedrock integration interface
 
-### 10.1 Setup (Day 1, P2 + P3)
+### 10.1 Setup (Day 1, Backend + AI-Allocation)
 
 - Pick one Bedrock model that accepts images, enable model access in the chosen region in the console, and share the exact model ID. Set it as `BEDROCK_MODEL_ID` (and `BEDROCK_REGION`) in the SAM template.
 - IAM for the Ai Lambda: `bedrock:InvokeModel` on that model only, `s3:GetObject` on `evidence/*` only.
 - Call through the `bedrock-runtime` Converse API with `botocore` timeouts `connect 3 s, read 20 s, retries 0`.
 
-### 10.2 Module layout (owner P3)
+### 10.2 Module layout (owner AI-Allocation)
 
 | File | Responsibility |
 |---|---|
@@ -660,21 +660,21 @@ AI never approves or rejects a request, never changes a quantity, never reads or
 
 `frontend/src/services/index.js` exports one `api` object chosen by `VITE_API_MODE`. `realApi.js` and `mockApi.js` expose identical method names, for example `api.requests.create(body)`. Pages never know which is active.
 
-### 11.2 Mock API behavior (P1)
+### 11.2 Mock API behavior (Frontend)
 
 - In-memory store loaded from `contracts/examples/*.json`, reset on page reload.
 - Same envelopes, same error codes, 300 ms artificial delay.
 - Enforces the main state rules locally: verification changes status, commit decrements mock inventory, delivery status must go in order.
-- Day 1 deadline: first version of `mockApi.js` covering auth, requests, inventory, map, deliveries pushed by 18:00 so P4 can build on it.
+- Day 1 deadline: first version of `mockApi.js` covering auth, requests, inventory, map, deliveries pushed by 18:00 so Maps-Ops can build on it.
 
 ### 11.3 What each person uses
 
 | Person | Works against |
 |---|---|
-| P1 | `mockApi.js`; switches to `real` per screen as endpoints go live |
-| P2 | `pytest` with `moto` for handlers, plus `curl`/Postman against the deployed dev stack using `contracts/examples/` bodies; a Postman collection exported to `docs/` |
-| P3 | `allocation/sample/*.json` through the CLI; `AI_MODE=mock`; fake `repo` objects for the handler tests |
-| P4 | `VITE_API_MODE=mock` and `contracts/examples/map.markers.response.json`; delivery rules tested as pure functions in `delivery_rules.py` |
+| Frontend | `mockApi.js`; switches to `real` per screen as endpoints go live |
+| Backend | `pytest` with `moto` for handlers, plus `curl`/Postman against the deployed dev stack using `contracts/examples/` bodies; a Postman collection exported to `docs/` |
+| AI-Allocation | `allocation/sample/*.json` through the CLI; `AI_MODE=mock`; fake `repo` objects for the handler tests |
+| Maps-Ops | `VITE_API_MODE=mock` and `contracts/examples/map.markers.response.json`; delivery rules tested as pure functions in `delivery_rules.py` |
 
 ### 11.4 Demo dataset (`seed_demo_data.py`, idempotent, `--reset` wipes and reseeds)
 
@@ -710,10 +710,10 @@ Approved blanket demand is 100 against 90 in stock, and clothes demand is 60 aga
 | Branch | Owner | Contents |
 |---|---|---|
 | `main` | all (protected) | Always runs in mock mode and always deployable |
-| `feature/frontend` | P1 | `frontend/src/**` except `maps/` |
-| `feature/aws-backend` | P2 | `backend/common`, `backend/core`, `infrastructure`, `contracts` implementation |
-| `feature/ai-allocation` | P3 | `backend/ai`, `backend/allocation` |
-| `feature/maps-delivery` | P4 | `frontend/src/maps`, `backend/operations`, `scripts/seed_demo_data.py` |
+| `feature/frontend` | Frontend | `frontend/src/**` except `maps/` |
+| `feature/aws-backend` | Backend | `backend/common`, `backend/core`, `infrastructure`, `contracts` implementation |
+| `feature/ai-allocation` | AI-Allocation | `backend/ai`, `backend/allocation` |
+| `feature/maps-delivery` | Maps-Ops | `frontend/src/maps`, `backend/operations`, `scripts/seed_demo_data.py` |
 
 Short-lived sub-branches (`feature/frontend-login-page`) are allowed and merge into the owner's feature branch.
 
@@ -723,20 +723,20 @@ Short-lived sub-branches (`feature/frontend-login-page`) are allowed and merge i
 2. `.github/CODEOWNERS` assigns every path in §5 to its owner; a PR touching someone else's path needs that owner's approval.
 3. Every module has a `README.md` with purpose, how to run, how to test and sample JSON (frontend, backend core, ai, allocation, operations, maps).
 4. `contracts/` changes only through the process in §12.4.
-5. Commit messages start with the author tag, e.g. `[P3] allocation: add haversine distance`.
+5. Commit messages start with the author tag, e.g. `[AI-Allocation] allocation: add haversine distance`.
 6. Each morning: rebase your feature branch on `main`. Never merge `main` into a feature branch with unresolved conflicts you do not understand; ask the file owner.
 7. `.gitignore` covers `.env*` (except `.env.example`), `.aws-sam/`, `node_modules/`, `__pycache__/`, `dist/`, `*.zip`, `samconfig.toml` if it contains account IDs.
 
 ### 12.3 Nightly integration (every day, 20:00, 30 minutes)
 
-Order of merging into `main`: `feature/aws-backend` → `feature/ai-allocation` → `feature/maps-delivery` → `feature/frontend`. P4 runs the integration checklist (mock-mode build, pytest, schema check, one E2E pass from §15). A branch that breaks the checklist is reverted from `main` by its owner the same evening.
+Order of merging into `main`: `feature/aws-backend` → `feature/ai-allocation` → `feature/maps-delivery` → `feature/frontend`. Maps-Ops runs the integration checklist (mock-mode build, pytest, schema check, one E2E pass from §15). A branch that breaks the checklist is reverted from `main` by its owner the same evening.
 
 ### 12.4 Change process for shared contracts
 
 1. Open a GitHub issue labelled `contract-change` stating the file, the exact before and after, and who is affected.
 2. Every affected owner replies approve or object. Two hours without objection from owners who are online counts as approval.
-3. If there is an objection, the four discuss for at most 30 minutes. No agreement means a majority vote, and P2 decides a tie because P2's tables hold the data.
-4. One person (P2 for backend, enums and schemas) makes the change in a PR that also updates `contracts/examples/` and regenerates enums. Others update their code within the same day.
+3. If there is an objection, the four discuss for at most 30 minutes. No agreement means a majority vote, and Backend decides a tie because Backend's tables hold the data.
+4. One person (Backend for backend, enums and schemas) makes the change in a PR that also updates `contracts/examples/` and regenerates enums. Others update their code within the same day.
 5. After the Day 3 feature freeze, only a change that fixes a demo-breaking defect is accepted.
 
 ### 12.5 Conflict resolution
@@ -754,10 +754,10 @@ Order of merging into `main`: `feature/aws-backend` → `feature/ai-allocation` 
 
 | Person | Deliverables | Acceptance criteria |
 |---|---|---|
-| P1 | Vite app, Tailwind, router, role-based layout, `AuthContext`, login page, `services/index.js` with `mockApi.js` (auth, requests, inventory, map, deliveries) pushed by 18:00, generated enums wired in | `npm run dev` in mock mode: log in as each of the 4 role types and see its empty dashboard shell |
-| P2 | Repo, branches, CODEOWNERS, `contracts/` schemas + `examples/` + `enums.json`, `gen_enums.py`, SAM template with 8 tables, bucket, 4 Lambdas and API routes, `common/` (responses, errors, auth, ids, repo with fakes), deployed `warmlink-dev` stack, `auth/demo-login` and `auth/me` live | `curl` login returns a JWT; `/auth/me` returns the user; `gen_enums.py --check` passes |
-| P3 | Engine package with schema validation, scoring, greedy, `cli.py`, sample input/output; Bedrock model access enabled; `AI_MODE=mock` working | `python -m allocation.cli --input sample/input.json --mode GREEDY` prints valid output; scores match hand-computed values for 2 requests |
-| P4 | `seed_demo_data.py` (against fakes first), Leaflet map component rendering `map.markers` example, `delivery_rules.py` (transition rules) with tests | `<RequestsMap />` shows the 8 seeded requests and 3 depots in mock mode |
+| Frontend | Vite app, Tailwind, router, role-based layout, `AuthContext`, login page, `services/index.js` with `mockApi.js` (auth, requests, inventory, map, deliveries) pushed by 18:00, generated enums wired in | `npm run dev` in mock mode: log in as each of the 4 role types and see its empty dashboard shell |
+| Backend | Repo, branches, CODEOWNERS, `contracts/` schemas + `examples/` + `enums.json`, `gen_enums.py`, SAM template with 8 tables, bucket, 4 Lambdas and API routes, `common/` (responses, errors, auth, ids, repo with fakes), deployed `warmlink-dev` stack, `auth/demo-login` and `auth/me` live | `curl` login returns a JWT; `/auth/me` returns the user; `gen_enums.py --check` passes |
+| AI-Allocation | Engine package with schema validation, scoring, greedy, `cli.py`, sample input/output; Bedrock model access enabled; `AI_MODE=mock` working | `python -m allocation.cli --input sample/input.json --mode GREEDY` prints valid output; scores match hand-computed values for 2 requests |
+| Maps-Ops | `seed_demo_data.py` (against fakes first), Leaflet map component rendering `map.markers` example, `delivery_rules.py` (transition rules) with tests | `<RequestsMap />` shows the 8 seeded requests and 3 depots in mock mode |
 
 End of day: all four branches merged into `main` once; mock-mode frontend runs from `main`.
 
@@ -765,21 +765,21 @@ End of day: all four branches merged into `main` once; mock-mode frontend runs f
 
 | Person | Deliverables | Acceptance criteria |
 |---|---|---|
-| P1 | Requester form with AI review step, requester list; NGO verification table; donor form and inventory view; volunteer delivery list; Recharts on NGO dashboard (mock data) | Full request → verify flow works in mock mode; every screen has loading, empty and error states |
-| P2 | Real `/uploads/presign`, `/requests*`, `/donations*`, `/inventory*`, `/audit`; idempotency; `commit_allocation_tx` and `record_delivery_tx`; real seed run in dev stack | Postman collection passes; double POST with same key returns the same response; concurrent commit test cannot make inventory negative |
-| P3 | MILP + hybrid + validator + `validate_lines`; simulate handler and adapter; real Bedrock extraction and explanation with fallbacks; unit tests | Test suite green; killing the MILP import forces greedy with `fallback_used: true`; Bedrock timeout returns `FALLBACK` with HTTP 200 |
-| P4 | `/deliveries*` handlers, `/map/markers`, `/analytics/*`; volunteer status UI with proof upload component; delivery map | `curl` walks a delivery through all five statuses; out-of-order status returns `INVALID_TRANSITION` |
+| Frontend | Requester form with AI review step, requester list; NGO verification table; donor form and inventory view; volunteer delivery list; Recharts on NGO dashboard (mock data) | Full request → verify flow works in mock mode; every screen has loading, empty and error states |
+| Backend | Real `/uploads/presign`, `/requests*`, `/donations*`, `/inventory*`, `/audit`; idempotency; `commit_allocation_tx` and `record_delivery_tx`; real seed run in dev stack | Postman collection passes; double POST with same key returns the same response; concurrent commit test cannot make inventory negative |
+| AI-Allocation | MILP + hybrid + validator + `validate_lines`; simulate handler and adapter; real Bedrock extraction and explanation with fallbacks; unit tests | Test suite green; killing the MILP import forces greedy with `fallback_used: true`; Bedrock timeout returns `FALLBACK` with HTTP 200 |
+| Maps-Ops | `/deliveries*` handlers, `/map/markers`, `/analytics/*`; volunteer status UI with proof upload component; delivery map | `curl` walks a delivery through all five statuses; out-of-order status returns `INVALID_TRANSITION` |
 
-End of day: first real-mode integration of P1 against P2’s endpoints (requests, donations, inventory).
+End of day: first real-mode integration of Frontend against Backend’s endpoints (requests, donations, inventory).
 
 ### Day 3 — Sat 19 Dec: integration; feature freeze 18:00
 
 | Person | Deliverables | Acceptance criteria |
 |---|---|---|
-| P1 | `VITE_API_MODE=real` for every screen; allocation review screen (simulate, edit, commit, explain); tracking views | Whole workflow runs from the UI against the dev stack |
-| P2 | Hardening: IAM least privilege, CORS check, error handling pass, Amplify hosting set up, `deployment.md` | `sam deploy` from a clean checkout works; no secret in git history |
-| P3 | Wire explain button, tune prompts on 5 real descriptions, edge-case tests (zero stock, one request, ties) | Engine never returns an invalid result on the edge cases |
-| P4 | Maps and analytics on real data, end-to-end test script, seed `--reset` verified | E2E-01 to E2E-12 in §15 pass in real mode |
+| Frontend | `VITE_API_MODE=real` for every screen; allocation review screen (simulate, edit, commit, explain); tracking views | Whole workflow runs from the UI against the dev stack |
+| Backend | Hardening: IAM least privilege, CORS check, error handling pass, Amplify hosting set up, `deployment.md` | `sam deploy` from a clean checkout works; no secret in git history |
+| AI-Allocation | Wire explain button, tune prompts on 5 real descriptions, edge-case tests (zero stock, one request, ties) | Engine never returns an invalid result on the edge cases |
+| Maps-Ops | Maps and analytics on real data, end-to-end test script, seed `--reset` verified | E2E-01 to E2E-12 in §15 pass in real mode |
 
 18:00: freeze. Tag `v0.9-freeze`.
 
@@ -787,10 +787,10 @@ End of day: first real-mode integration of P1 against P2’s endpoints (requests
 
 | Person | Deliverables |
 |---|---|
-| P1 | UI polish and bug fixes, final Amplify deploy, screenshots |
-| P2 | Production-like deploy from `main`, re-seed demo data, README (setup, deploy, env vars), final IAM and CORS check |
-| P3 | Bug fixes, record of one MILP vs greedy comparison on the demo data for the README |
-| P4 | Architecture diagram export (from §3), demo script, record and edit the 3-minute video, final submission checklist |
+| Frontend | UI polish and bug fixes, final Amplify deploy, screenshots |
+| Backend | Production-like deploy from `main`, re-seed demo data, README (setup, deploy, env vars), final IAM and CORS check |
+| AI-Allocation | Bug fixes, record of one MILP vs greedy comparison on the demo data for the README |
+| Maps-Ops | Architecture diagram export (from §3), demo script, record and edit the 3-minute video, final submission checklist |
 
 Acceptance for submission: public Amplify URL works for all four roles; README lets a stranger deploy; video shows request → AI → verify → allocate → commit → deliver → dashboard; no secrets in the repository.
 
@@ -800,27 +800,27 @@ Suggested 3-minute video: 0:00 problem (15 s), 0:15 requester + AI extraction (4
 
 | Area | Requirement | Owner |
 |---|---|---|
-| JWT | HS256, 2 h expiry, `sub` and `role` claims, secret from SSM SecureString read at cold start, verified in `@require_roles`; reject missing, malformed or expired tokens with `UNAUTHENTICATED` | P2 |
-| Roles | Every handler declares allowed roles via the decorator; ownership checks (own request, own delivery) in the handler; tests for one forbidden call per endpoint group | P2, P3, P4 |
+| JWT | HS256, 2 h expiry, `sub` and `role` claims, secret from SSM SecureString read at cold start, verified in `@require_roles`; reject missing, malformed or expired tokens with `UNAUTHENTICATED` | Backend |
+| Roles | Every handler declares allowed roles via the decorator; ownership checks (own request, own delivery) in the handler; tests for one forbidden call per endpoint group | Backend, AI-Allocation, Maps-Ops |
 | Validation | Every request body validated against `contracts/*.schema.json` before business logic; unknown fields rejected; IDs matched by regex | all |
-| S3 | Bucket fully private, block public access on, presigned POST with 5 MB size limit and image content types, 5-minute expiry; reads only by 15-minute presigned GET; keys include the user ID and handlers check the prefix | P2 |
-| DynamoDB | Conditional writes for inventory (`quantity_available >= :q`), `version` checks on requests, `attribute_not_exists` on creates, `TransactWriteItems` for commit, donation and delivery completion | P2 |
-| Idempotency | `Idempotency-Key` stored with the response for 24 h per user; same key returns the stored response; different payload with same key returns `VALIDATION_ERROR` | P2 |
-| CORS | Allow only the Amplify domain and `http://localhost:5173`; no wildcard origin with credentials | P2 |
-| Secrets | JWT secret and demo access code in SSM Parameter Store; `.env.example` has placeholders only; nothing in git; rotate if ever committed | P2 |
-| IAM | One role per Lambda. Core: table CRUD on named tables, S3 on `evidence/*` and `proof/*`, SSM read for two parameters. Ai: Bedrock invoke on one model, S3 get on `evidence/*`. Allocation: read tables only. Operations: tables, S3 `proof/*` | P2 |
-| Errors | One error wrapper in `common/` converts exceptions to the envelope; stack traces go to CloudWatch only; no internal details in `message` | P2 |
-| Bedrock failure | Timeout, throttling, bad JSON and schema failure all give `FALLBACK` or `TEMPLATE` with HTTP 200 and an audit event | P3 |
-| Prompt injection | User text is passed as data; AI output never executes actions and never feeds the engine | P3 |
-| Allocation safety | Simulate has no write permission to any table (read-only IAM proves it); commit re-validates | P2, P3 |
-| Logging | Structured JSON logs with request ID and user ID; no tokens or image content in logs | P2 |
-| Rate limits | API Gateway default throttling (e.g. 20 rps, burst 40) to protect Bedrock costs | P2 |
+| S3 | Bucket fully private, block public access on, presigned POST with 5 MB size limit and image content types, 5-minute expiry; reads only by 15-minute presigned GET; keys include the user ID and handlers check the prefix | Backend |
+| DynamoDB | Conditional writes for inventory (`quantity_available >= :q`), `version` checks on requests, `attribute_not_exists` on creates, `TransactWriteItems` for commit, donation and delivery completion | Backend |
+| Idempotency | `Idempotency-Key` stored with the response for 24 h per user; same key returns the stored response; different payload with same key returns `VALIDATION_ERROR` | Backend |
+| CORS | Allow only the Amplify domain and `http://localhost:5173`; no wildcard origin with credentials | Backend |
+| Secrets | JWT secret and demo access code in SSM Parameter Store; `.env.example` has placeholders only; nothing in git; rotate if ever committed | Backend |
+| IAM | One role per Lambda. Core: table CRUD on named tables, S3 on `evidence/*` and `proof/*`, SSM read for two parameters. Ai: Bedrock invoke on one model, S3 get on `evidence/*`. Allocation: read tables only. Operations: tables, S3 `proof/*` | Backend |
+| Errors | One error wrapper in `common/` converts exceptions to the envelope; stack traces go to CloudWatch only; no internal details in `message` | Backend |
+| Bedrock failure | Timeout, throttling, bad JSON and schema failure all give `FALLBACK` or `TEMPLATE` with HTTP 200 and an audit event | AI-Allocation |
+| Prompt injection | User text is passed as data; AI output never executes actions and never feeds the engine | AI-Allocation |
+| Allocation safety | Simulate has no write permission to any table (read-only IAM proves it); commit re-validates | Backend, AI-Allocation |
+| Logging | Structured JSON logs with request ID and user ID; no tokens or image content in logs | Backend |
+| Rate limits | API Gateway default throttling (e.g. 20 rps, burst 40) to protect Bedrock costs | Backend |
 
 **Demo authentication is not production identity management.** The access code is shared, users are hard-coded, there is no password hashing, no refresh tokens, no MFA and no revocation. A production system would use Amazon Cognito (or another identity provider) with per-user credentials and API Gateway authorizers. Say this explicitly in the README.
 
 ## 15. End-to-end acceptance test cases
 
-Run against mock mode and again against the deployed stack. P4 owns the script and runs it nightly.
+Run against mock mode and again against the deployed stack. Maps-Ops owns the script and runs it nightly.
 
 | ID | Scenario | Expected result |
 |---|---|---|
@@ -866,7 +866,7 @@ Rules:
 7. If something in the spec seems inconsistent, say so before coding.
 ```
 
-### 16.1 Person 1 — Frontend developer
+### 16.1 Frontend developer
 
 ```text
 ROLE: Frontend developer for WarmLink. Own frontend/src/** except maps/.
@@ -893,7 +893,7 @@ BUILD ORDER (stop for confirmation after each):
    analytics charts.
 7. Donor pages: donation form, my donations, inventory totals.
 8. Volunteer pages: my deliveries, status stepper, proof upload.
-9. Place P4's components from src/maps in the right pages; do not edit them.
+9. Place Maps-Ops' components from src/maps in the right pages; do not edit them.
 10. Switch each screen to real mode as endpoints go live; fix contract gaps by
    filing issues, not by changing shapes.
 
@@ -905,7 +905,7 @@ Mobile-first Tailwind layouts.
 DONE WHEN: E2E-01, 03, 05, 06, 08, 10, 13, 17 pass from the UI in both modes.
 ```
 
-### 16.2 Person 2 — Backend and AWS developer
+### 16.2 Backend and AWS developer
 
 ```text
 ROLE: Backend and AWS developer for WarmLink. Own backend/common, backend/core,
@@ -926,7 +926,7 @@ BUILD ORDER (stop for confirmation after each):
 4. common/repo.py with these functions first backed by in-memory fakes, then
    DynamoDB: list_requests_by_status, list_inventory, get_request,
    get_inventory, commit_allocation_tx, record_delivery_tx, plus CRUD for
-   donations, deliveries and audit. Publish signatures to P3 and P4 on Day 1.
+   donations, deliveries and audit. Publish signatures to AI-Allocation and Maps-Ops on Day 1.
 5. Handlers: auth, uploads/presign (presigned POST, 5 MB limit, key prefixes),
    requests (create, list, get with presigned image URLs, verification),
    donations (transaction adds to inventory), inventory, allocations commit
@@ -946,7 +946,7 @@ DONE WHEN: E2E-02, 05, 06, 07, 10, 11, 12, 15 pass and sam deploy works from a
 clean checkout.
 ```
 
-### 16.3 Person 3 — AI and allocation developer
+### 16.3 AI and allocation developer
 
 ```text
 ROLE: AI and allocation developer for WarmLink. Own backend/ai and
@@ -968,7 +968,7 @@ BUILD ORDER (stop for confirmation after each):
    fallback_used and fallback_reason values from 8.4. If scipy is missing or
    the solve fails, return greedy; never raise.
 7. allocation/adapter.py build_engine_input(requests, inventory) and
-   allocation/handler.py for POST /allocations/simulate. Use only P2's repo
+   allocation/handler.py for POST /allocations/simulate. Use only Backend's repo
    read functions. The handler must not write anything.
 8. ai/: bedrock_client.py (Converse API, timeouts, no retries), prompts.py,
    extraction.py (S3 images, JSON parse, schema validation, clamping, fallback),
@@ -983,7 +983,7 @@ as data inside prompts. The engine must stay deterministic for a given payload.
 DONE WHEN: E2E-03, 04, 08, 09 pass and pytest is green for engine and AI.
 ```
 
-### 16.4 Person 4 — Maps, delivery and analytics developer
+### 16.4 Maps, delivery and analytics developer
 
 ```text
 ROLE: Maps, delivery and analytics developer for WarmLink. Own
@@ -993,27 +993,27 @@ script and the demo.
 BUILD ORDER (stop for confirmation after each):
 1. maps/: <RequestsMap />, <DeliveryMap />, <ProofUpload /> using React
    Leaflet and OpenStreetMap tiles. Props only (markers, onSelect, filters);
-   no API calls inside; P1 passes data from services. Marker colours by
+   no API calls inside; Frontend passes data from services. Marker colours by
    severity, shapes by kind (REQUEST, DEPOT, DELIVERY). Filters for kind,
    severity, status. Build against contracts/examples/map.markers.response.json.
 2. operations/delivery_rules.py: next_status(current), validate_transition,
    proof requirements, plus tests. Pure functions.
 3. operations/deliveries_handler.py: POST /deliveries, GET /deliveries,
    GET /deliveries/{id}, PATCH /deliveries/{id}/status exactly as section 7.9.
-   On DELIVERED call P2's repo.record_delivery_tx. Use idempotency helpers.
+   On DELIVERED call Backend's repo.record_delivery_tx. Use idempotency helpers.
 4. operations/analytics.py and analytics_handler.py: /analytics/summary and
    /analytics/resources with the formulas in 7.10; map_handler.py for
    /map/markers with role filtering.
 5. scripts/seed_demo_data.py: the dataset in 11.4, idempotent, --reset flag,
-   works against the dev stack through P2's repo or AWS SDK with the table
+   works against the dev stack through Backend's repo or AWS SDK with the table
    names from environment variables.
 6. scripts/e2e.py: runs E2E-01..17 against a base URL, prints PASS/FAIL per
    case. Run it every evening before the 20:00 integration.
 7. Demo: script, seed state, screen recording, 3-minute video, architecture
    diagram export from section 3.
 
-RULES: marker coordinates come only from the API. Do not edit P1's pages or
-P2's template.yaml; request changes. Delivery transitions are strictly
+RULES: marker coordinates come only from the API. Do not edit Frontend's pages or
+Backend's template.yaml; request changes. Delivery transitions are strictly
 ASSIGNED, ACCEPTED, PICKED_UP, IN_TRANSIT, DELIVERED.
 
 DONE WHEN: E2E-13, 14, 16 pass, the map shows live data, and the video is

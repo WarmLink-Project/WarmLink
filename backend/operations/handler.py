@@ -1,6 +1,6 @@
 """Lambda entry point of the Operations Lambda (deliveries, analytics, map).
 
-Template Handler path (P2): `operations.handler.handler`.
+Template Handler path (Backend): `operations.handler.handler`.
 
 One function, `handler(event, context=None)`, routes an API Gateway proxy event to the existing endpoint functions.
 It contains no business logic: authentication, role checks, validation and the section 7.1 envelopes stay in

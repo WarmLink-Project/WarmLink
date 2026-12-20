@@ -13,7 +13,7 @@ def endpoint(fn: Callable) -> Callable:
     """Wraps `fn(event, caller, deps)` as a Lambda handler `(event, context=None, deps=None)`.
 
     Resolves deps and the caller, and turns RuleError into the section 7.1 error envelope.
-    Unexpected exceptions are left for P2's error wrapper (INTERNAL_ERROR).
+    Unexpected exceptions are left for Backend's error wrapper (INTERNAL_ERROR).
     """
     @functools.wraps(fn)
     def wrapper(event: dict, context: Any = None, deps: Deps | None = None):

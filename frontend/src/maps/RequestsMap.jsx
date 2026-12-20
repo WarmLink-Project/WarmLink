@@ -10,7 +10,7 @@ import { splitMarkers } from "./internal/markerUtils.js";
 
 /**
  * Map of GET /map/markers data (requests, depots, deliveries).
- * Props only, no API calls: P1 fetches via services and passes `markers`.
+ * Props only, no API calls: Frontend fetches via services and passes `markers`.
  *
  * @param {object[]} markers   data.markers from GET /map/markers
  * @param {string}   height    CSS height, default "480px"

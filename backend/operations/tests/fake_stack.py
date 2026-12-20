@@ -1,7 +1,7 @@
 """A whole fake WarmLink API on localhost, for testing scripts/e2e.py. Test helper only, not part of the product.
 
-Delivery, analytics and map routes run P4's REAL handlers (operations/*) over an in-memory store.
-Everything owned by P2 and P3 (auth, requests, donations, inventory, allocation, uploads, AI, audit) is a small stand-in
+Delivery, analytics and map routes run Maps-Ops' REAL handlers (operations/*) over an in-memory store.
+Everything owned by Backend and AI-Allocation (auth, requests, donations, inventory, allocation, uploads, AI, audit) is a small stand-in
 that follows architecture section 7 closely enough for the E2E cases. Flags let a test break behaviour on purpose.
 """
 from __future__ import annotations
@@ -348,7 +348,7 @@ class FakeStack:
             totals[inv["resource_type"]] = totals.get(inv["resource_type"], 0) + inv["quantity_available"]
         return self.ok({"items": self.b.inventory, "totals": totals, "count": len(self.b.inventory)})
 
-    # ---------------------------------------------------------------- allocation (a simplified stand-in for P3's engine and P2's commit)
+    # ---------------------------------------------------------------- allocation (a simplified stand-in for AI-Allocation's engine and Backend's commit)
     def score(self, req):
         s = SEVERITY_SCORE[req["severity"]]
         v = min(100, sum(GROUP_WEIGHT.get(g, 0) for g in req["vulnerable_groups"]))

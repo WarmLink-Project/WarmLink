@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WarmLink end-to-end acceptance script (architecture section 15, E2E-01..17). Owner: P4.
+"""WarmLink end-to-end acceptance script (architecture section 15, E2E-01..17). Owner: Maps-Ops.
 
 Runs the API-level checks against a deployed stack (or any server speaking the same API) and prints one line per case.
 Standard library only.

@@ -29,7 +29,7 @@ def pick(path):
         return ops_handler
     return core_handler
 
-# Section 11.4 stock, loaded into memory only. P4's seed script covers AWS.
+# Section 11.4 stock, loaded into memory only. Maps-Ops' seed script covers AWS.
 STOCK = {"BLANKETS": (40, 30, 20), "WINTER_CLOTHES": (25, 15, 10), "FOOD": (60, 40, 30)}
 
 

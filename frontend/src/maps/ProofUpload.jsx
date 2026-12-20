@@ -4,7 +4,7 @@ import { PROOF_ALLOWED_TYPES, validateProofFile } from "./internal/proofFile.js"
 
 /**
  * Proof-of-delivery photo picker. UI only: it never talks to the API.
- * P1 supplies onSubmit(file), which should presign (purpose DELIVERY_PROOF), POST to S3
+ * Frontend supplies onSubmit(file), which should presign (purpose DELIVERY_PROOF), POST to S3
  * and then PATCH the delivery to DELIVERED with the returned proof_key.
  * onSubmit must resolve on success and throw on failure (the message is shown to the user).
  *

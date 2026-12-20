@@ -1,4 +1,4 @@
-# core (P2)
+# core (Backend)
 
 The Core Lambda: auth, requests, donations, inventory, uploads, allocation commit and reads, audit.
 

@@ -1,4 +1,4 @@
-# operations (Person 4)
+# operations (Maps-Ops)
 
 Deliveries, analytics and map handlers, seed data and the E2E script. Status: **all 7 steps done**. Demo material is in `docs/demo/`.
 
@@ -14,12 +14,12 @@ API Gateway (REST, /api/v1) -> operations.handler.handler(event, context)
           delivery_rules.py, analytics.py, map_handler.build_markers   (pure functions, no AWS)
                                   |  every AWS touchpoint
                                   v
-                 deps.py  Deps (plain callables)  <-  default_deps() = P2's common/ modules
+                 deps.py  Deps (plain callables)  <-  default_deps() = Backend's common/ modules
 ```
 
 **Entry point:** `operations.handler.handler` (set this as the `Handler` of the Operations Lambda in `template.yaml`).
 Signature: `handler(event, context=None, deps=None)`. Lambda passes only `event` and `context`; `deps` is for tests.
-Without `deps`, it calls `default_deps()`, which raises `NotImplementedError` until P2 wires it (see "AWS integration").
+Without `deps`, it calls `default_deps()`, which raises `NotImplementedError` until Backend wires it (see "AWS integration").
 
 **Routing** (`operations/handler.py`). The method and path are read from a REST API (v1) event (`httpMethod`, `path`) or an HTTP API
 (v2) event (`requestContext.http.method`, `rawPath`). Matching starts at `/api/v1`, so a stage prefix (`/dev/api/v1/...`) is fine and a trailing
@@ -40,7 +40,7 @@ An unknown path, or a known path with another method, returns `404` with `{"succ
 (the contract has no 405 code, so none is invented). Authentication (`deps.get_caller`), role checks, validation and error envelopes stay inside the
 endpoint functions, so they behave exactly as before. CORS preflight (`OPTIONS`) is expected to be answered by API Gateway.
 
-**Dependencies:** Python 3.9+ (Lambda runs 3.12), standard library only. P2's `backend/common/` must be importable. Tests need `pytest`. The seed script needs `boto3`
+**Dependencies:** Python 3.9+ (Lambda runs 3.12), standard library only. Backend's `backend/common/` must be importable. Tests need `pytest`. The seed script needs `boto3`
 (already in the Lambda runtime). No other packages.
 
 **Run locally** (no AWS): every endpoint can be exercised with the in-memory fakes:
@@ -51,12 +51,12 @@ python -c "import sys; sys.path.insert(0, '.'); from operations.handler import h
 
 (run from the `backend` folder). For a full local API on localhost, see `operations/tests/fake_stack.py`, which `scripts/e2e.py` runs against.
 
-**AWS integration requirements:** see `P2_INTERFACE_REQUESTS.md`, sections 7 and 8 (Lambda wiring and the exact `default_deps()` checklist).
-Remaining P2 work: implement `default_deps()` (or hand over the real function names), add the routes and the Lambda in `template.yaml`, grant table and S3 access.
+**AWS integration requirements:** see `BACKEND_INTERFACE_REQUESTS.md`, sections 7 and 8 (Lambda wiring and the exact `default_deps()` checklist).
+Remaining Backend work: implement `default_deps()` (or hand over the real function names), add the routes and the Lambda in `template.yaml`, grant table and S3 access.
 
 ## delivery_rules.py
 Pure functions (no AWS, no clock) for the delivery lifecycle in architecture sections 6.2, 6.3 and 7.9.
-Failures raise `RuleError(code, message, details)`; handlers map `code` to P2's error responses.
+Failures raise `RuleError(code, message, details)`; handlers map `code` to Backend's error responses.
 
 | Function | Purpose |
 |---|---|
@@ -87,10 +87,10 @@ Lambda proxy handlers, exactly section 7.9. Each is `fn(event, context=None, dep
 | `update_delivery_status` | `PATCH /deliveries/{id}/status` | VOLUNTEER own | `VALIDATION_ERROR`, `NOT_FOUND`, `FORBIDDEN`, `INVALID_TRANSITION`, `STALE_VERSION` |
 
 Idempotency: same key and same payload replays the stored response and writes nothing; same key with a different payload is `VALIDATION_ERROR`.
-`DELIVERED` goes through P2's `record_delivery_tx`; every other step uses a conditional update on the current status.
+`DELIVERED` goes through Backend's `record_delivery_tx`; every other step uses a conditional update on the current status.
 
-`deps.py` is the single seam to Person 2's code (`Deps` dataclass). `default_deps()` is wired at integration; tests use
-`tests/fakes.py`. What P4 needs from P2 is in `P2_INTERFACE_REQUESTS.md`.
+`deps.py` is the single seam to Backend's code (`Deps` dataclass). `default_deps()` is wired at integration; tests use
+`tests/fakes.py`. What Maps-Ops needs from Backend is in `BACKEND_INTERFACE_REQUESTS.md`.
 
 Sample request and response:
 ```json
@@ -148,7 +148,7 @@ python -m pytest operations/tests -q
 
 Expected: `308 passed` (includes `tests/test_handler.py`, the router tests).
 ```
-`common/enums.py` here is a temporary stub; P2's generated file replaces it.
+`common/enums.py` here is a temporary stub; Backend's generated file replaces it.
 
 ## E2E script (step 6)
 

@@ -1,6 +1,6 @@
 # WarmLink 3-minute demo script
 
-Owner: P4. Target length 3:00 (never over 3:10). Record in one or two takes, then trim.
+Owner: Maps-Ops. Target length 3:00 (never over 3:10). Record in one or two takes, then trim.
 Story: one family asks for help, and the same data flows through to a delivered blanket.
 
 ## Before you record (see DEMO_CHECKLIST.md)

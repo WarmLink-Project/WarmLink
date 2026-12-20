@@ -1,4 +1,4 @@
-# Demo and submission checklist (P4)
+# Demo and submission checklist (Maps-Ops)
 
 ## A. State before every take
 ```
@@ -34,5 +34,5 @@ Backup state (volunteer and map sections only): `python scripts/seed_demo_data.p
 - [ ] `architecture.png` and `architecture.svg` from `docs/demo/` attached
 - [ ] Video uploaded, link opens in a private window
 - [ ] README states: demo auth is not production identity (Cognito would be used)
-- [ ] No secrets, no `.env`, no temporary stubs (`frontend/src/constants/enums.js`, `backend/common/enums.py`) committed. P2's generated files replace them
+- [ ] No secrets, no `.env`, no temporary stubs (`frontend/src/constants/enums.js`, `backend/common/enums.py`) committed. Backend's generated files replace them
 - [ ] Last full E2E run: no FAIL (E2E-13, 14, 16 must PASS)

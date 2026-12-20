@@ -5,7 +5,7 @@ const humanize = (v) => String(v).replaceAll("_", " ").toLowerCase();
 /**
  * Popup body. Shows only fields present on the marker (section 7.10):
  * ID, label, kind, severity, status. No personal data is ever added here.
- * Resource requirements are shown by P1's side panel after onSelect (decision 2).
+ * Resource requirements are shown by Frontend's side panel after onSelect (decision 2).
  */
 export default function MarkerPopup({ marker }) {
   return (

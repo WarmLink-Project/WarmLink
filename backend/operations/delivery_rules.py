@@ -1,7 +1,7 @@
-"""Pure delivery rules (architecture sections 6.2, 6.3, 7.9). Owner: P4.
+"""Pure delivery rules (architecture sections 6.2, 6.3, 7.9). Owner: Maps-Ops.
 
 No AWS, no database, no clock: everything a test needs is passed in. Handlers translate
-RuleError into P2's error responses using `RuleError.code`, `.message` and `.details`.
+RuleError into Backend's error responses using `RuleError.code`, `.message` and `.details`.
 
 Allowed transitions: ASSIGNED -> ACCEPTED -> PICKED_UP -> IN_TRANSIT -> DELIVERED.
 No skipping, no going back.

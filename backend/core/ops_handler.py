@@ -1,4 +1,4 @@
-"""Entry point of the Operations Lambda: routes API Gateway paths to P4's handlers."""
+"""Entry point of the Operations Lambda: routes API Gateway paths to Maps-Ops' handlers."""
 from common.router import router
 from operations import analytics_handler, deliveries_handler, map_handler
 

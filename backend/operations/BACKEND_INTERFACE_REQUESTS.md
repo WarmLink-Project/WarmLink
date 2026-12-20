@@ -1,7 +1,7 @@
-# Requests from Person 4 to Person 2 (interface issue)
+# Requests from Maps-Ops to Backend (interface issue)
 
-Per the preamble rule 1, these are signatures P4 needs. P4 does not edit `common/`.
-All P2 touchpoints are isolated in `backend/operations/deps.py` (`Deps` dataclass), so if your real
+Per the preamble rule 1, these are signatures Maps-Ops needs. Maps-Ops does not edit `common/`.
+All Backend touchpoints are isolated in `backend/operations/deps.py` (`Deps` dataclass), so if your real
 names differ, only `default_deps()` changes. Tell me the real names and I will wire it.
 
 ## 1. Auth and responses
@@ -11,8 +11,8 @@ names differ, only `default_deps()` changes. Tell me the real names and I will w
 | Success envelope | `ok(data, status=200)` -> Lambda proxy response (section 7.1) |
 | Error envelope | `error(code, message, details=None)` -> proxy response with the HTTP status from section 7.1 |
 
-P4 handlers return `deps.error(...)` for every business error and let unexpected exceptions reach your
-wrapper (`INTERNAL_ERROR`). P4 also checks roles itself, so `@require_roles` is welcome but not relied on.
+Maps-Ops handlers return `deps.error(...)` for every business error and let unexpected exceptions reach your
+wrapper (`INTERNAL_ERROR`). Maps-Ops also checks roles itself, so `@require_roles` is welcome but not relied on.
 
 ## 2. Reads
 - `get_allocation(allocation_id) -> Allocation | None`
@@ -51,7 +51,7 @@ plus `ROLE`, `AUDIT_ACTION` (with `DELIVERY_ASSIGNED`, `DELIVERY_STATUS_CHANGED`
 ## 5. Spec notes
 - `STALE_VERSION` on `PATCH /deliveries/{id}/status` can only come from the request `version` check inside `record_delivery_tx`.
 - A failed delivery-status condition is reported as `INVALID_TRANSITION` (a concurrent update made the move invalid).
-- DynamoDB indexes P4 relies on: `warmlink-deliveries` GSI `volunteer-index` (already in section 6.4). No other indexes needed.
+- DynamoDB indexes Maps-Ops relies on: `warmlink-deliveries` GSI `volunteer-index` (already in section 6.4). No other indexes needed.
 
 ## 6. Seed script (step 5): please confirm
 - **Table env vars** are `REQUESTS_TABLE`, `DONATIONS_TABLE`, `INVENTORY_TABLE`, `ALLOCATIONS_TABLE`, `DELIVERIES_TABLE`, `AUDIT_TABLE`,
@@ -65,7 +65,7 @@ plus `ROLE`, `AUDIT_ACTION` (with `DELIVERY_ASSIGNED`, `DELIVERY_STATUS_CHANGED`
 - The seed writes the same entity shapes as section 6.3 (no `image_urls`, `proof_url`); it does not go through your handlers.
 
 
-## 7. Lambda wiring (template.yaml, P2)
+## 7. Lambda wiring (template.yaml, Backend)
 - **Handler:** `operations.handler.handler`, Python 3.12. The code package must contain both `backend/operations/` and `backend/common/` (`CodeUri: backend/`).
   No extra Python packages are needed.
 - **Event format:** REST API (architecture 16.2). HTTP API v2 events also work. Proxy integration, `/api/v1` prefix.
@@ -80,11 +80,11 @@ plus `ROLE`, `AUDIT_ACTION` (with `DELIVERY_ASSIGNED`, `DELIVERY_STATUS_CHANGED`
 - **Unmatched routes** return the standard `NOT_FOUND` envelope built by your `error(...)`.
 
 ## 8. `default_deps()` checklist (operations/deps.py)
-`default_deps()` must return `Deps(...)` with these fields. Nothing else in `operations/` changes. Left to P2 because it depends on names only P2 knows:
+`default_deps()` must return `Deps(...)` with these fields. Nothing else in `operations/` changes. Left to Backend because it depends on names only Backend knows:
 
-| `Deps` field | P2 provides | Notes |
+| `Deps` field | Backend provides | Notes |
 |---|---|---|
-| `get_caller(event)` | decode JWT from `Authorization: Bearer` -> `{"user_id", "role"}` | **Must raise `operations.delivery_rules.RuleError("UNAUTHENTICATED", msg)`**. If your auth raises its own exception, convert it in this adapter, because P4's `@endpoint` only turns `RuleError` into an envelope. |
+| `get_caller(event)` | decode JWT from `Authorization: Bearer` -> `{"user_id", "role"}` | **Must raise `operations.delivery_rules.RuleError("UNAUTHENTICATED", msg)`**. If your auth raises its own exception, convert it in this adapter, because Maps-Ops' `@endpoint` only turns `RuleError` into an envelope. |
 | `ok(data, status=200)`, `error(code, message, details=None)` | `common.responses` | Return the Lambda proxy dict with CORS headers. `error` status from the section 7.1 table. |
 | `now()`, `next_id(prefix)`, `make_audit(...)` | `common.ids`, `common.audit` | `make_audit` builds only; the write functions persist it |
 | `presign_get(key)` | S3 presigned GET, 15 minutes | return None if the key is missing |

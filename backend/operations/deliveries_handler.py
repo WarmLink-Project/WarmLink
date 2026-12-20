@@ -1,4 +1,4 @@
-"""Delivery endpoints (architecture section 7.9). Owner: P4.
+"""Delivery endpoints (architecture section 7.9). Owner: Maps-Ops.
 
 POST   /api/v1/deliveries              NGO, needs Idempotency-Key
 GET    /api/v1/deliveries              NGO (all), VOLUNTEER (own)
@@ -6,7 +6,7 @@ GET    /api/v1/deliveries/{id}         NGO, VOLUNTEER (own)
 PATCH  /api/v1/deliveries/{id}/status  VOLUNTEER (own)
 
 Each function is a Lambda proxy handler: `create_delivery(event, context=None, deps=None)`.
-JWT verification is P2's (`deps.get_caller`); role and ownership checks are repeated here so a
+JWT verification is Backend's (`deps.get_caller`); role and ownership checks are repeated here so a
 handler is never safe only by routing. Business rules live in delivery_rules.py.
 """
 from __future__ import annotations

@@ -16,7 +16,7 @@ The full contract is section 7 of architecture.md. Bodies: see contracts/example
 | POST /allocations/commit (needs Idempotency-Key) | NGO | ready |
 | GET /allocations, GET /allocations/{id} | NGO | ready |
 | GET /audit | NGO | ready |
-| /ai/*, /allocations/simulate, /deliveries*, /analytics/*, /map/markers | | waiting on P3 and P4; 404 |
+| /ai/*, /allocations/simulate, /deliveries*, /analytics/*, /map/markers | | waiting on AI-Allocation and Maps-Ops; 404 |
 
 Upload: POST multipart/form-data to `upload_url`, all `fields` first, then `file`. The local
 server returns a placeholder URL, so real uploads need the deployed stack.

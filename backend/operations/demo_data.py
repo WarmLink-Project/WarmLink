@@ -1,4 +1,4 @@
-"""Pure demo dataset builder (architecture section 11.4). Owner: P4.
+"""Pure demo dataset builder (architecture section 11.4). Owner: Maps-Ops.
 
 EVERYTHING HERE IS DEMO DATA with fixed demonstration coordinates. It is never operational data.
 No AWS, no clock: pass `now` in. Two profiles:
@@ -91,7 +91,7 @@ def iso(dt: datetime) -> str:
 
 
 def depot_records() -> list[dict]:
-    """Depots in the shape P2's common/depots.py exposes."""
+    """Depots in the shape Backend's common/depots.py exposes."""
     return [{"depot_id": i, "name": n, "lat": la, "lng": ln} for i, (n, la, ln) in DEPOTS.items()]
 
 

@@ -23,7 +23,7 @@ const realApi = {
     simulate: (b) => post('/allocations/simulate', b), commit: (b) => create('/allocations/commit', b),
     list: () => get('/allocations'), get: (id) => get(`/allocations/${id}`),
   },
-  // Not in the backend yet (Person 4): confirm these paths against the spec.
+  // Not in the backend yet (Maps-Ops): confirm these paths against the spec.
   deliveries: {
     create: (b) => create('/deliveries', b), list: () => get('/deliveries'), get: (id) => get(`/deliveries/${id}`),
     updateStatus: (id, b) => client.patch(`/deliveries/${id}/status`, b),
