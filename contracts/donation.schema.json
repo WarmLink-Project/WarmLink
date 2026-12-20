@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "donation.schema.json",
+  "$defs": {
+    "create": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "depot_id",
+        "items"
+      ],
+      "properties": {
+        "depot_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "resource_type",
+              "quantity"
+            ],
+            "properties": {
+              "resource_type": {
+                "$ref": "common.schema.json#/$defs/resourceType"
+              },
+              "quantity": {
+                "$ref": "common.schema.json#/$defs/quantity"
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "donation_id",
+        "donor_id",
+        "depot_id",
+        "items",
+        "note",
+        "status",
+        "created_at"
+      ],
+      "properties": {
+        "donation_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "donor_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "depot_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "resource_type",
+              "quantity"
+            ],
+            "properties": {
+              "resource_type": {
+                "$ref": "common.schema.json#/$defs/resourceType"
+              },
+              "quantity": {
+                "$ref": "common.schema.json#/$defs/quantity"
+              }
+            }
+          }
+        },
+        "note": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "RECEIVED"
+          ]
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      }
+    }
+  }
+}

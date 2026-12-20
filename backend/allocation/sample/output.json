@@ -1,0 +1,228 @@
+{
+  "solver_used": "GREEDY",
+  "fallback_used": false,
+  "fallback_reason": null,
+  "objective_value": 12533.537704929282,
+  "allocations": [
+    {
+      "request_id": "REQ-0002",
+      "resource_type": "BLANKETS",
+      "inventory_id": "INV-0001",
+      "depot_id": "DEP-0001",
+      "quantity": 40,
+      "priority_score": 78.68,
+      "rank": 1
+    },
+    {
+      "request_id": "REQ-0002",
+      "resource_type": "WINTER_CLOTHES",
+      "inventory_id": "INV-0004",
+      "depot_id": "DEP-0001",
+      "quantity": 25,
+      "priority_score": 78.68,
+      "rank": 1
+    },
+    {
+      "request_id": "REQ-0002",
+      "resource_type": "WINTER_CLOTHES",
+      "inventory_id": "INV-0005",
+      "depot_id": "DEP-0002",
+      "quantity": 5,
+      "priority_score": 78.68,
+      "rank": 1
+    },
+    {
+      "request_id": "REQ-0004",
+      "resource_type": "BLANKETS",
+      "inventory_id": "INV-0003",
+      "depot_id": "DEP-0003",
+      "quantity": 20,
+      "priority_score": 58.04,
+      "rank": 2
+    },
+    {
+      "request_id": "REQ-0004",
+      "resource_type": "BLANKETS",
+      "inventory_id": "INV-0002",
+      "depot_id": "DEP-0002",
+      "quantity": 5,
+      "priority_score": 58.04,
+      "rank": 2
+    },
+    {
+      "request_id": "REQ-0004",
+      "resource_type": "FOOD",
+      "inventory_id": "INV-0007",
+      "depot_id": "DEP-0001",
+      "quantity": 40,
+      "priority_score": 58.04,
+      "rank": 2
+    },
+    {
+      "request_id": "REQ-0008",
+      "resource_type": "BLANKETS",
+      "inventory_id": "INV-0002",
+      "depot_id": "DEP-0002",
+      "quantity": 20,
+      "priority_score": 48.86,
+      "rank": 3
+    },
+    {
+      "request_id": "REQ-0008",
+      "resource_type": "WINTER_CLOTHES",
+      "inventory_id": "INV-0006",
+      "depot_id": "DEP-0003",
+      "quantity": 10,
+      "priority_score": 48.86,
+      "rank": 3
+    },
+    {
+      "request_id": "REQ-0008",
+      "resource_type": "WINTER_CLOTHES",
+      "inventory_id": "INV-0005",
+      "depot_id": "DEP-0002",
+      "quantity": 10,
+      "priority_score": 48.86,
+      "rank": 3
+    },
+    {
+      "request_id": "REQ-0001",
+      "resource_type": "BLANKETS",
+      "inventory_id": "INV-0002",
+      "depot_id": "DEP-0002",
+      "quantity": 5,
+      "priority_score": 46.57,
+      "rank": 4
+    },
+    {
+      "request_id": "REQ-0001",
+      "resource_type": "FOOD",
+      "inventory_id": "INV-0007",
+      "depot_id": "DEP-0001",
+      "quantity": 20,
+      "priority_score": 46.57,
+      "rank": 4
+    },
+    {
+      "request_id": "REQ-0001",
+      "resource_type": "FOOD",
+      "inventory_id": "INV-0008",
+      "depot_id": "DEP-0002",
+      "quantity": 4,
+      "priority_score": 46.57,
+      "rank": 4
+    }
+  ],
+  "request_scores": [
+    {
+      "request_id": "REQ-0002",
+      "priority_score": 78.68,
+      "components": {
+        "S": 100,
+        "V": 55,
+        "N": 80.0,
+        "W": 66.66666666666666,
+        "L": 89.25091518260237
+      },
+      "rank": 1
+    },
+    {
+      "request_id": "REQ-0004",
+      "priority_score": 58.04,
+      "components": {
+        "S": 75,
+        "V": 50,
+        "N": 40.0,
+        "W": 50.0,
+        "L": 75.41500075340512
+      },
+      "rank": 2
+    },
+    {
+      "request_id": "REQ-0008",
+      "priority_score": 48.86,
+      "components": {
+        "S": 75,
+        "V": 30,
+        "N": 50.0,
+        "W": 8.333333333333332,
+        "L": 76.1226737887484
+      },
+      "rank": 3
+    },
+    {
+      "request_id": "REQ-0001",
+      "priority_score": 46.57,
+      "components": {
+        "S": 75,
+        "V": 30,
+        "N": 24.0,
+        "W": 16.666666666666664,
+        "L": 92.7428238750441
+      },
+      "rank": 4
+    },
+    {
+      "request_id": "REQ-0003",
+      "priority_score": 37.03,
+      "components": {
+        "S": 50,
+        "V": 25,
+        "N": 16.0,
+        "W": 33.33333333333333,
+        "L": 75.80456682192383
+      },
+      "rank": 5
+    }
+  ],
+  "unmet": [
+    {
+      "request_id": "REQ-0001",
+      "resource_type": "BLANKETS",
+      "quantity": 10
+    },
+    {
+      "request_id": "REQ-0003",
+      "resource_type": "WINTER_CLOTHES",
+      "quantity": 10
+    }
+  ],
+  "remaining_inventory": [
+    {
+      "inventory_id": "INV-0001",
+      "quantity_available": 0
+    },
+    {
+      "inventory_id": "INV-0002",
+      "quantity_available": 0
+    },
+    {
+      "inventory_id": "INV-0003",
+      "quantity_available": 0
+    },
+    {
+      "inventory_id": "INV-0004",
+      "quantity_available": 0
+    },
+    {
+      "inventory_id": "INV-0005",
+      "quantity_available": 0
+    },
+    {
+      "inventory_id": "INV-0006",
+      "quantity_available": 0
+    },
+    {
+      "inventory_id": "INV-0007",
+      "quantity_available": 0
+    },
+    {
+      "inventory_id": "INV-0008",
+      "quantity_available": 36
+    },
+    {
+      "inventory_id": "INV-0009",
+      "quantity_available": 30
+    }
+  ]
+}
