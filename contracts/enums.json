@@ -1,0 +1,72 @@
+{
+  "ROLE": [
+    "REQUESTER",
+    "DONOR",
+    "NGO",
+    "VOLUNTEER"
+  ],
+  "REQUEST_STATUS": [
+    "PENDING_VERIFICATION",
+    "REJECTED",
+    "APPROVED",
+    "ALLOCATED",
+    "PARTIALLY_FULFILLED",
+    "FULFILLED",
+    "COMPLETED"
+  ],
+  "DELIVERY_STATUS": [
+    "ASSIGNED",
+    "ACCEPTED",
+    "PICKED_UP",
+    "IN_TRANSIT",
+    "DELIVERED"
+  ],
+  "RESOURCE_TYPE": [
+    "BLANKETS",
+    "WINTER_CLOTHES",
+    "FOOD"
+  ],
+  "SEVERITY": [
+    "LOW",
+    "MEDIUM",
+    "HIGH",
+    "CRITICAL"
+  ],
+  "VULNERABLE_GROUP": [
+    "CHILDREN",
+    "ELDERLY",
+    "PREGNANT",
+    "DISABLED",
+    "HOMELESS"
+  ],
+  "SOLVER_MODE": [
+    "GREEDY",
+    "MILP",
+    "HYBRID"
+  ],
+  "SOLVER_USED": [
+    "GREEDY",
+    "MILP"
+  ],
+  "VERIFICATION_DECISION": [
+    "APPROVE",
+    "REJECT"
+  ],
+  "DONATION_STATUS": [
+    "RECEIVED"
+  ],
+  "ALLOCATION_STATUS": [
+    "COMMITTED"
+  ],
+  "AUDIT_ACTION": [
+    "REQUEST_CREATED",
+    "REQUEST_APPROVED",
+    "REQUEST_REJECTED",
+    "DONATION_CREATED",
+    "ALLOCATION_COMMITTED",
+    "DELIVERY_ASSIGNED",
+    "DELIVERY_STATUS_CHANGED",
+    "AI_EXTRACTION_RUN",
+    "AI_FALLBACK_USED"
+  ]
+}

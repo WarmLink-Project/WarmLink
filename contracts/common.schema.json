@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^(USR|REQ|DON|INV|ALC|DEL|DEP|AUD)-[0-9]{4}$"
+    },
+    "latLng": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lat",
+        "lng"
+      ],
+      "properties": {
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "lng": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      }
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "resourceType": {
+      "enum": [
+        "BLANKETS",
+        "WINTER_CLOTHES",
+        "FOOD"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "CRITICAL"
+      ]
+    },
+    "vulnerableGroup": {
+      "enum": [
+        "CHILDREN",
+        "ELDERLY",
+        "PREGNANT",
+        "DISABLED",
+        "HOMELESS"
+      ]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "User": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id",
+        "name",
+        "role",
+        "organization",
+        "created_at"
+      ],
+      "properties": {
+        "user_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "REQUESTER",
+            "DONOR",
+            "NGO",
+            "VOLUNTEER"
+          ]
+        },
+        "organization": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      }
+    },
+    "AuditEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "audit_id",
+        "actor_id",
+        "actor_role",
+        "action",
+        "entity_type",
+        "entity_id",
+        "details",
+        "created_at"
+      ],
+      "properties": {
+        "audit_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "actor_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "actor_role": {
+          "enum": [
+            "REQUESTER",
+            "DONOR",
+            "NGO",
+            "VOLUNTEER"
+          ]
+        },
+        "action": {
+          "enum": [
+            "REQUEST_CREATED",
+            "REQUEST_APPROVED",
+            "REQUEST_REJECTED",
+            "DONATION_CREATED",
+            "ALLOCATION_COMMITTED",
+            "DELIVERY_ASSIGNED",
+            "DELIVERY_STATUS_CHANGED",
+            "AI_EXTRACTION_RUN",
+            "AI_FALLBACK_USED"
+          ]
+        },
+        "entity_type": {
+          "type": "string"
+        },
+        "entity_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "details": {
+          "type": "object"
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      }
+    },
+    "SuccessEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "data",
+        "message"
+      ],
+      "properties": {
+        "success": {
+          "const": true
+        },
+        "data": {
+          "type": "object"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "ErrorEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "error"
+      ],
+      "properties": {
+        "success": {
+          "const": false
+        },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "details": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "field",
+                  "issue"
+                ],
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "issue": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

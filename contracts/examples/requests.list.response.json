@@ -1,0 +1,49 @@
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "request_id": "REQ-0001",
+        "requester_id": "USR-1001",
+        "description": "Family of 5 on a rooftop, no blankets",
+        "language": "en",
+        "location": {
+          "lat": 28.6562,
+          "lng": 77.241,
+          "address": "Near Jama Masjid",
+          "area_label": "Old Delhi"
+        },
+        "beneficiaries": 12,
+        "vulnerable_groups": [
+          "CHILDREN"
+        ],
+        "severity": "HIGH",
+        "image_keys": [
+          "evidence/USR-1001/9f1c.jpg"
+        ],
+        "ai_extraction": null,
+        "items": [
+          {
+            "resource_type": "BLANKETS",
+            "quantity_requested": 15,
+            "quantity_allocated": 0,
+            "quantity_delivered": 0
+          }
+        ],
+        "status": "APPROVED",
+        "verification": {
+          "decision": "APPROVE",
+          "verified_by": "USR-3001",
+          "reason": "Field visit",
+          "decided_at": "2026-12-18T09:30:00Z"
+        },
+        "approved_at": "2026-12-18T09:30:00Z",
+        "version": 2,
+        "created_at": "2026-12-18T08:55:00Z",
+        "updated_at": "2026-12-18T09:30:00Z"
+      }
+    ],
+    "count": 1
+  },
+  "message": "Success"
+}

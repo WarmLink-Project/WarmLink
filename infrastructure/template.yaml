@@ -1,0 +1,387 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: WarmLink backend
+
+Parameters:
+  StageName: {Type: String, Default: dev}
+  FrontendOrigin: {Type: String, Default: "http://localhost:5173", Description: Amplify domain without a trailing slash}
+  JwtSecretParamName: {Type: String, Default: /warmlink/jwt-secret, AllowedPattern: "^/.+"}
+  AccessCodeParamName: {Type: String, Default: /warmlink/demo-access-code, AllowedPattern: "^/.+"}
+  BedrockModelId: {Type: String, Default: not-set}
+  BedrockModelArn: {Type: String, Default: "arn:aws:bedrock:ap-south-1::foundation-model/not-set"}
+  BedrockRegion: {Type: String, Default: ap-south-1}
+  AiMode: {Type: String, Default: mock, AllowedValues: [mock, bedrock]}
+
+Conditions:
+  FrontendIsLocal: !Equals [!Ref FrontendOrigin, "http://localhost:5173"]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [x86_64]
+    MemorySize: 256
+    Environment:
+      Variables:
+        REPOSITORY_BACKEND: dynamodb
+        ALLOWED_ORIGINS: !Sub "${FrontendOrigin},http://localhost:5173"
+        JWT_SECRET_PARAM: !Ref JwtSecretParamName
+        UPLOADS_BUCKET: !Ref UploadsBucket
+        REQUESTS_TABLE: !Ref RequestsTable
+        DONATIONS_TABLE: !Ref DonationsTable
+        INVENTORY_TABLE: !Ref InventoryTable
+        ALLOCATIONS_TABLE: !Ref AllocationsTable
+        DELIVERIES_TABLE: !Ref DeliveriesTable
+        AUDIT_TABLE: !Ref AuditTable
+        IDEMPOTENCY_TABLE: !Ref IdempotencyTable
+        COUNTERS_TABLE: !Ref CountersTable
+
+Resources:
+  Api:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: !Ref StageName
+      OpenApiVersion: "3.0.1"
+      MethodSettings:
+        - {ResourcePath: "/*", HttpMethod: "*", ThrottlingRateLimit: 20, ThrottlingBurstLimit: 40}
+      GatewayResponses:
+        DEFAULT_4XX:
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: !Sub "'${FrontendOrigin}'"
+        DEFAULT_5XX:
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: !Sub "'${FrontendOrigin}'"
+
+  ScipyLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      ContentUri: ../layers/scipy
+      CompatibleRuntimes: [python3.12]
+      CompatibleArchitectures: [x86_64]
+      RetentionPolicy: Delete
+
+  UploadsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ObjectOwnership: BucketOwnerEnforced}]
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: !If [FrontendIsLocal, ["http://localhost:5173"], [!Ref FrontendOrigin, "http://localhost:5173"]]
+            AllowedMethods: [GET, POST]
+            AllowedHeaders: ["*"]
+
+  CoreLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+
+  CoreFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: core.handler.handler
+      Timeout: 15
+      LoggingConfig:
+        LogGroup: !Ref CoreLogGroup
+      Environment:
+        Variables:
+          DEMO_ACCESS_CODE_PARAM: !Ref AccessCodeParamName
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:Query, dynamodb:Scan, dynamodb:ConditionCheckItem]
+              Resource:
+                - !GetAtt RequestsTable.Arn
+                - !GetAtt DonationsTable.Arn
+                - !GetAtt InventoryTable.Arn
+                - !GetAtt AllocationsTable.Arn
+                - !GetAtt DeliveriesTable.Arn
+                - !GetAtt AuditTable.Arn
+                - !GetAtt IdempotencyTable.Arn
+                - !GetAtt CountersTable.Arn
+                - !Sub "${RequestsTable.Arn}/index/*"
+                - !Sub "${DonationsTable.Arn}/index/*"
+                - !Sub "${DeliveriesTable.Arn}/index/*"
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject]
+              Resource:
+                - !Sub "${UploadsBucket.Arn}/evidence/*"
+                - !Sub "${UploadsBucket.Arn}/proof/*"
+            - Effect: Allow
+              Action: [ssm:GetParameter]
+              Resource:
+                - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${JwtSecretParamName}"
+                - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${AccessCodeParamName}"
+      Events:
+        Route0:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/auth/{proxy+}'}
+        Route1:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/uploads/{proxy+}'}
+        Route2:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/requests'}
+        Route3:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/requests/{proxy+}'}
+        Route4:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/donations'}
+        Route5:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/inventory'}
+        Route6:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/inventory/{proxy+}'}
+        Route7:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/allocations'}
+        Route8:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/allocations/{proxy+}'}
+        Route9:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/audit'}
+
+  AiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+
+  AiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: ai.handler.handler
+      Timeout: 25
+      LoggingConfig:
+        LogGroup: !Ref AiLogGroup
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_REGION: !Ref BedrockRegion
+          AI_MODE: !Ref AiMode
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel]
+              Resource:
+                - !Ref BedrockModelArn
+            - Effect: Allow
+              Action: [s3:GetObject]
+              Resource:
+                - !Sub "${UploadsBucket.Arn}/evidence/*"
+            - Effect: Allow
+              Action: [dynamodb:PutItem]
+              Resource:
+                - !GetAtt AuditTable.Arn
+            - Effect: Allow
+              Action: [dynamodb:UpdateItem]
+              Resource:
+                - !GetAtt CountersTable.Arn
+            - Effect: Allow
+              Action: [ssm:GetParameter]
+              Resource:
+                - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${JwtSecretParamName}"
+      Events:
+        Route0:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/ai/{proxy+}'}
+
+  AllocationLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+
+  AllocationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: allocation.handler.handler
+      Timeout: 25
+      Layers: [!Ref ScipyLayer]
+      LoggingConfig:
+        LogGroup: !Ref AllocationLogGroup
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Query, dynamodb:Scan]
+              Resource:
+                - !GetAtt RequestsTable.Arn
+                - !Sub "${RequestsTable.Arn}/index/*"
+                - !GetAtt InventoryTable.Arn
+            - Effect: Allow
+              Action: [ssm:GetParameter]
+              Resource:
+                - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${JwtSecretParamName}"
+      Events:
+        Route0:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/allocations/simulate'}
+
+  OperationsLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+
+  OperationsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: core.ops_handler.handler
+      Timeout: 15
+      LoggingConfig:
+        LogGroup: !Ref OperationsLogGroup
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:Query, dynamodb:Scan, dynamodb:ConditionCheckItem]
+              Resource:
+                - !GetAtt RequestsTable.Arn
+                - !GetAtt DonationsTable.Arn
+                - !GetAtt InventoryTable.Arn
+                - !GetAtt AllocationsTable.Arn
+                - !GetAtt DeliveriesTable.Arn
+                - !GetAtt AuditTable.Arn
+                - !GetAtt IdempotencyTable.Arn
+                - !GetAtt CountersTable.Arn
+                - !Sub "${RequestsTable.Arn}/index/*"
+                - !Sub "${DonationsTable.Arn}/index/*"
+                - !Sub "${DeliveriesTable.Arn}/index/*"
+            - Effect: Allow
+              Action: [s3:GetObject]
+              Resource:
+                - !Sub "${UploadsBucket.Arn}/proof/*"
+            - Effect: Allow
+              Action: [ssm:GetParameter]
+              Resource:
+                - !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${JwtSecretParamName}"
+      Events:
+        Route0:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/deliveries'}
+        Route1:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/deliveries/{proxy+}'}
+        Route2:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/analytics/{proxy+}'}
+        Route3:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Method: ANY, Path: '/api/v1/map/{proxy+}'}
+
+  RequestsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-requests"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: request_id, AttributeType: S}
+        - {AttributeName: status, AttributeType: S}
+      KeySchema:
+        - {AttributeName: request_id, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: status-index
+          KeySchema:
+            - {AttributeName: status, KeyType: HASH}
+          Projection: {ProjectionType: ALL}
+
+  DonationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-donations"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: donation_id, AttributeType: S}
+        - {AttributeName: donor_id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: donation_id, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: donor-index
+          KeySchema:
+            - {AttributeName: donor_id, KeyType: HASH}
+          Projection: {ProjectionType: ALL}
+
+  InventoryTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-inventory"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: inventory_id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: inventory_id, KeyType: HASH}
+
+  AllocationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-allocations"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: allocation_id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: allocation_id, KeyType: HASH}
+
+  DeliveriesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-deliveries"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: delivery_id, AttributeType: S}
+        - {AttributeName: volunteer_id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: delivery_id, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: volunteer-index
+          KeySchema:
+            - {AttributeName: volunteer_id, KeyType: HASH}
+          Projection: {ProjectionType: ALL}
+
+  AuditTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-audit"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: audit_id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: audit_id, KeyType: HASH}
+
+  IdempotencyTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-idempotency"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: idem_key, AttributeType: S}
+      KeySchema:
+        - {AttributeName: idem_key, KeyType: HASH}
+      TimeToLiveSpecification: {AttributeName: expires_at, Enabled: true}
+
+  CountersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-counters"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: name, AttributeType: S}
+      KeySchema:
+        - {AttributeName: name, KeyType: HASH}
+
+Outputs:
+  ApiUrl:
+    Value: !Sub "https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}/${StageName}/api/v1"
+  UploadsBucketName:
+    Value: !Ref UploadsBucket

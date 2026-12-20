@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "allocation.input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "solver_mode",
+    "requests",
+    "inventory"
+  ],
+  "properties": {
+    "solver_mode": {
+      "enum": [
+        "GREEDY",
+        "MILP",
+        "HYBRID"
+      ]
+    },
+    "now": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "milp_time_limit_seconds": {
+          "type": "number",
+          "default": 5
+        },
+        "max_distance_km": {
+          "type": "number",
+          "default": 50
+        },
+        "beneficiary_cap": {
+          "type": "integer",
+          "default": 50
+        }
+      }
+    },
+    "requests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "approved_at",
+          "severity",
+          "beneficiaries",
+          "vulnerable_groups",
+          "location",
+          "items"
+        ],
+        "properties": {
+          "request_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "approved_at": {
+            "$ref": "common.schema.json#/$defs/timestamp"
+          },
+          "severity": {
+            "$ref": "common.schema.json#/$defs/severity"
+          },
+          "beneficiaries": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "vulnerable_groups": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/vulnerableGroup"
+            }
+          },
+          "location": {
+            "$ref": "common.schema.json#/$defs/latLng"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "resource_type",
+                "quantity_remaining"
+              ],
+              "properties": {
+                "resource_type": {
+                  "$ref": "common.schema.json#/$defs/resourceType"
+                },
+                "quantity_remaining": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inventory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "inventory_id",
+          "depot_id",
+          "resource_type",
+          "location",
+          "quantity_available"
+        ],
+        "properties": {
+          "inventory_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "depot_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "resource_type": {
+            "$ref": "common.schema.json#/$defs/resourceType"
+          },
+          "location": {
+            "$ref": "common.schema.json#/$defs/latLng"
+          },
+          "quantity_available": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

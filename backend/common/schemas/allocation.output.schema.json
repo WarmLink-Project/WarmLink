@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "allocation.output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "solver_used",
+    "fallback_used",
+    "fallback_reason",
+    "objective_value",
+    "allocations",
+    "request_scores",
+    "unmet",
+    "remaining_inventory"
+  ],
+  "properties": {
+    "solver_used": {
+      "enum": [
+        "GREEDY",
+        "MILP"
+      ]
+    },
+    "fallback_used": {
+      "type": "boolean"
+    },
+    "fallback_reason": {
+      "enum": [
+        null,
+        "MILP_IMPORT_ERROR",
+        "MILP_TIMEOUT",
+        "MILP_INFEASIBLE",
+        "MILP_VALIDATION_FAILED"
+      ]
+    },
+    "objective_value": {
+      "type": "number"
+    },
+    "generated_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "allocations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "resource_type",
+          "inventory_id",
+          "depot_id",
+          "quantity",
+          "priority_score",
+          "rank"
+        ],
+        "properties": {
+          "request_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "resource_type": {
+            "$ref": "common.schema.json#/$defs/resourceType"
+          },
+          "inventory_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "depot_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "priority_score": {
+            "type": "number"
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "request_scores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "priority_score",
+          "rank",
+          "components"
+        ],
+        "properties": {
+          "request_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "priority_score": {
+            "type": "number"
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "components": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "S",
+              "V",
+              "N",
+              "W",
+              "L"
+            ],
+            "properties": {
+              "S": {
+                "type": "number"
+              },
+              "V": {
+                "type": "number"
+              },
+              "N": {
+                "type": "number"
+              },
+              "W": {
+                "type": "number"
+              },
+              "L": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "unmet": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "resource_type",
+          "quantity"
+        ],
+        "properties": {
+          "request_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "resource_type": {
+            "$ref": "common.schema.json#/$defs/resourceType"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "remaining_inventory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "inventory_id",
+          "quantity_available"
+        ],
+        "properties": {
+          "inventory_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "quantity_available": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}
