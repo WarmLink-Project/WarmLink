@@ -67,9 +67,9 @@ The objective of WarmLink is to improve the coordination of winter-relief activi
 
 | Member | Contribution |
 | --- | --- |
-| **Aman Verma** | Led frontend development, building the user interface, dashboards and overall user experience. |
-| **Dhruv Tayal** | Worked on the AI integration and resource allocation engine, including the optimisation approaches used to distribute resources. |
-| **Sudipta Sarkar** | Handled backend development, AWS integration, serverless functions and database connectivity. |
+| **Aman Verma** ([@amnv593-netizen](https://github.com/amnv593-netizen)) | Led frontend development, building the user interface, dashboards and overall user experience. |
+| **Dhruv Tayal** ([@Dhruvtayal30](https://github.com/Dhruvtayal30)) | Worked on the AI integration and resource allocation engine, including the optimisation approaches used to distribute resources. |
+| **Sudipta Sarkar** ([@sudipta0008](https://github.com/sudipta0008)) | Handled backend development, AWS integration, serverless functions and database connectivity. |
 | **Daksh Gudwani** ([@DakshGud](https://github.com/DakshGud)) | Worked on interactive maps, delivery management, analytics, and end-to-end integration and testing. |
 
 ## Documentation
