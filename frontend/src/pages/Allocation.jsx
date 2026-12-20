@@ -163,11 +163,38 @@ export default function Allocation() {
   }
 
   function updateLineQty(key, rawValue) {
-    const num = Math.max(1, Math.floor(Number(rawValue) || 1))
     setEditableLines((prev) =>
-      prev.map((l) => (l._key === key ? { ...l, quantity: num } : l)),
+      prev.map((l) => {
+        if (l._key !== key) return l
+        // Never above what the plan proposed (the backend also rejects it).
+        const num = Math.min(
+          l._max ?? Infinity,
+          Math.max(1, Math.floor(Number(rawValue) || 1)),
+        )
+        return { ...l, quantity: num }
+      }),
     )
   }
+
+  // Unmet demand = what the solver left unmet + whatever the NGO trimmed or removed.
+  const unmetNow = (() => {
+    if (!plan) return []
+    const totals = new Map()
+    const add = (request_id, resource_type, qty) => {
+      const k = `${request_id}|${resource_type}`
+      const cur = totals.get(k) || { request_id, resource_type, quantity: 0 }
+      cur.quantity += qty
+      totals.set(k, cur)
+    }
+    ;(plan.unmet || []).forEach((u) => add(u.request_id, u.resource_type, Number(u.quantity) || 0))
+    const kept = new Map(editableLines.map((l) => [l._key, Number(l.quantity) || 0]))
+    ;(plan.allocations || []).forEach((line, index) => {
+      const key = `${line.request_id}-${line.inventory_id}-${index}`
+      const trimmed = line.quantity - (kept.has(key) ? kept.get(key) : 0)
+      if (trimmed > 0) add(line.request_id, line.resource_type, trimmed)
+    })
+    return [...totals.values()].filter((u) => u.quantity > 0)
+  })()
 
   function removeLine(key) {
     setEditableLines((prev) => prev.filter((l) => l._key !== key))
@@ -482,6 +509,7 @@ export default function Allocation() {
                           <input
                             type="number"
                             min={1}
+                            max={line._max}
                             step={1}
                             value={line.quantity}
                             onChange={(e) =>
@@ -549,13 +577,13 @@ export default function Allocation() {
               <h3 className="mb-2 text-xs font-semibold text-wl-text-subtle uppercase">
                 Unmet Demand
               </h3>
-              {plan.unmet?.length === 0 ? (
+              {unmetNow.length === 0 ? (
                 <p className="text-sm font-medium text-wl-success">
                   All eligible demand can be fulfilled by this plan.
                 </p>
               ) : (
                 <div className="space-y-2">
-                  {plan.unmet.map((item, idx) => (
+                  {unmetNow.map((item, idx) => (
                     <div
                       key={idx}
                       className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900"
